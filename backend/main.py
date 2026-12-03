@@ -1,7 +1,6 @@
 from fastapi import FastAPI, UploadFile, Form, File
 from pydantic import BaseModel
 import os
-from dotenv import load_dotenv
 import google.generativeai as genai
 import PyPDF2
 import docx
@@ -9,14 +8,14 @@ from fastapi.middleware.cors import CORSMiddleware
 import sqlite3
 from typing import Optional
 from contextlib import closing
+from config import settings
 
-# Load API key
-load_dotenv()
-api_key = os.getenv("GEMINI_API_KEY")
-genai.configure(api_key=api_key)
+# Configure Gemini API from centralized config
+if settings.gemini_configured:
+    genai.configure(api_key=settings.gemini_api_key)
 
 # Database setup
-DB_PATH = os.path.join(os.path.dirname(__file__), "uploaded_docs.db")
+DB_PATH = settings.sqlite_db_path
 
 def init_db():
     with closing(sqlite3.connect(DB_PATH)) as conn:
@@ -52,8 +51,8 @@ app = FastAPI(title="Citizen Legal Buddy API")
 # Enable CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=settings.cors_allowed_origins,
+    allow_credentials="*" not in settings.cors_allowed_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -84,7 +83,9 @@ Information provided:
 
 Create a ready-to-use legal document template with all necessary sections, clauses, and proper legal language for Indian courts. Format it clearly with proper structure.
 """
-        model = genai.GenerativeModel('gemini-1.5-flash')
+        if not settings.gemini_configured:
+            return {"error": "Server is not configured with GEMINI_API_KEY in backend/.env.", "text": ""}
+        model = genai.GenerativeModel(settings.gemini_model)
         response = model.generate_content(prompt)
         text = response.text.strip()
         return {"text": text}
@@ -132,7 +133,9 @@ Document (first 4000 chars):
 
 Provide a well-structured summary.
 """
-        model = genai.GenerativeModel('gemini-1.5-flash')
+        if not settings.gemini_configured:
+            return {"error": "Server is not configured with GEMINI_API_KEY in backend/.env.", "text": ""}
+        model = genai.GenerativeModel(settings.gemini_model)
         response = model.generate_content(prompt)
         summary = response.text.strip()
         return {"text": summary}
@@ -163,7 +166,9 @@ Please provide:
 Be clear, accurate, and helpful. Format the response well with proper sections.
 IMPORTANT: Always remind users to consult with a qualified lawyer for specific legal advice.
 """
-        model = genai.GenerativeModel('gemini-1.5-flash')
+        if not settings.gemini_configured:
+            return {"error": "Server is not configured with GEMINI_API_KEY in backend/.env.", "text": ""}
+        model = genai.GenerativeModel(settings.gemini_model)
         response = model.generate_content(prompt)
         text = response.text.strip()
         return {
@@ -191,7 +196,9 @@ Generate 3-4 realistic (but fictional) recent Indian court verdicts. Format each
 
 Make them sound realistic and relevant to Indian law.
 """
-        model = genai.GenerativeModel('gemini-1.5-flash')
+        if not settings.gemini_configured:
+            return {"error": "Server is not configured with GEMINI_API_KEY in backend/.env.", "text": ""}
+        model = genai.GenerativeModel(settings.gemini_model)
         response = model.generate_content(prompt)
         text = response.text.strip()
         return {

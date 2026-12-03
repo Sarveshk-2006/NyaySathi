@@ -5,6 +5,7 @@ import { db } from '../../firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '../../contexts/AuthContext';
 import { PageContainer, Card, LegalDisclaimer } from '../shared';
+import { apiUrl } from '../../config/env';
 
 const DocumentGenerator = () => {
   const [docType, setDocType] = useState('rental-agreement');
@@ -128,12 +129,16 @@ const DocumentGenerator = () => {
     e.preventDefault();
     setIsLoading(true);
     try {
-      const response = await fetch('/api/generate-document', {
+      const response = await fetch(apiUrl('/api/generate-document'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ docType, formData })
       });
-      const { text } = await response.json();
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data?.text) {
+        throw new Error(data?.error || `Failed to generate document (${response.status})`);
+      }
+      const { text } = data;
       setGeneratedDoc(text);
       if (currentUser) {
         await addDoc(collection(db, 'history', currentUser.uid, 'queries'), {

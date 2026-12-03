@@ -5,6 +5,7 @@ import { db } from '../../firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '../../contexts/AuthContext';
 import { PageContainer, Card, LegalDisclaimer } from '../shared';
+import { apiUrl } from '../../config/env';
 
 const CasePredictor = () => {
   const [caseDescription, setCaseDescription] = useState('');
@@ -31,12 +32,15 @@ const CasePredictor = () => {
 
     setIsLoading(true);
     try {
-      const response = await fetch('/api/predict-case', {
+      const response = await fetch(apiUrl('/api/predict-case'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ caseDescription: caseDescription.trim(), userId: currentUser?.uid })
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data?.text) {
+        throw new Error(data?.error || `Failed to predict case (${response.status})`);
+      }
       setPrediction(data.text);
 
       if (currentUser) {

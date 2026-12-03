@@ -1,15 +1,17 @@
 const db = require('./db');
 const express = require('express');
 const cors = require('cors');
-require('dotenv').config();
 const multer = require('multer'); // For file uploads
 const pdf = require('pdf-parse'); // To read PDF text
 const https = require('https');
+const { config, validateStartupConfig } = require('./config/env');
+
+validateStartupConfig();
 
 const app = express();
-const port = process.env.PORT || 8001;
+const port = config.port;
 
-const ADVOCATES_PDF_URL = process.env.ADVOCATES_PDF_URL || 'https://cdnbbsr.s3waas.gov.in/s3ec04c6b8c8d762da15fa8dbbdfb6baf9/uploads/2024/02/2024020527.pdf';
+const ADVOCATES_PDF_URL = config.advocatesPdfUrl;
 const ADVOCATES_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
 let advocatesCache = { fetchedAt: 0, data: [], sourceUrl: ADVOCATES_PDF_URL };
 
@@ -40,7 +42,11 @@ const storage = multer.memoryStorage();
 const upload = multer({ storage: storage });
 
 // --- Middleware ---
-app.use(cors()); 
+const corsOptions =
+  config.corsAllowedOrigins.length > 0
+    ? { origin: config.corsAllowedOrigins }
+    : {};
+app.use(cors(corsOptions));
 app.use(express.json()); 
 
 const downloadPdf = (url, retries = 2) => new Promise((resolve, reject) => {
@@ -203,17 +209,10 @@ let currentApiKeyIndex = 0;
  * Calls the Gemini API from the backend with Model Fallback, Key Rotation & Clear Diagnostics.
  */
 async function callGeminiAPI(userQuery, systemPrompt, useGrounding = false, maxRetries = 3) {
-  const apiKeyString = process.env.GEMINI_API_KEY;
-  if (!apiKeyString) {
+  const apiKeys = config.gemini.apiKeys;
+  if (!config.gemini.configured || apiKeys.length === 0) {
     console.error('[Server Error] GEMINI_API_KEY is not set in backend/.env file');
     return { text: 'Error: Server is not configured with a GEMINI_API_KEY. Please add GEMINI_API_KEY to backend/.env', sources: [] };
-  }
-
-  // Support multiple keys separated by commas for rotation
-  const apiKeys = apiKeyString.split(',').map(k => k.trim()).filter(k => k);
-  
-  if (apiKeys.length === 0) {
-    return { text: 'Error: No valid API keys found in backend/.env file.', sources: [] };
   }
 
   const payload = {
@@ -228,7 +227,7 @@ async function callGeminiAPI(userQuery, systemPrompt, useGrounding = false, maxR
   }
 
   // List of models to try in order of stability/availability
-  const candidateModels = ['gemini-1.5-flash', 'gemini-2.0-flash', 'gemini-1.5-pro', 'gemini-2.5-flash'];
+  const candidateModels = config.gemini.models;
   let keyAttempts = 0;
 
   while (keyAttempts < apiKeys.length) {
@@ -270,10 +269,10 @@ async function callGeminiAPI(userQuery, systemPrompt, useGrounding = false, maxR
         const errorMsg = errorResult.error?.message || response.statusText;
 
         if (response.status === 403 || (response.status === 400 && errorMsg.includes('API key not valid'))) {
-          console.error(`[Server API Key Error] Key (${currentKey.slice(0, 8)}...) failed with status ${response.status}: ${errorMsg}`);
+          console.error(`[Server API Key Error] Key #${currentApiKeyIndex + 1} failed with status ${response.status}: ${errorMsg}`);
           break;
         } else if (response.status === 429) {
-          console.warn(`[Server API Limit] Key (${currentKey.slice(0, 8)}...) hit rate limit 429. Rotating key.`);
+          console.warn(`[Server API Limit] Key #${currentApiKeyIndex + 1} hit rate limit 429. Rotating key.`);
           break;
         } else if (response.status === 404) {
           console.warn(`[Server Model Warning] Model ${model} returned 404 for key. Trying next candidate model.`);

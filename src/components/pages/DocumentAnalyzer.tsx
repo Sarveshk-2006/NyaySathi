@@ -5,6 +5,7 @@ import { db } from '../../firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '../../contexts/AuthContext';
 import { PageContainer, Card, LegalDisclaimer } from '../shared';
+import { apiUrl } from '../../config/env';
 
 const DocumentAnalyzer = () => {
   const { currentUser } = useAuth();
@@ -36,16 +37,15 @@ const DocumentAnalyzer = () => {
       const formData = new FormData();
       formData.append('file', uploadedFile);
 
-      const response = await fetch('/api/analyze-document', {
+      const response = await fetch(apiUrl('/api/analyze-document'), {
         method: 'POST',
         body: formData
       });
 
+      const data = await response.json().catch(() => ({}));
       if (!response.ok) {
-        throw new Error('Failed to analyze document');
+        throw new Error(data?.error || 'Failed to analyze document');
       }
-
-      const data = await response.json();
       setAnalyzeResult(data.analysis || data.text || 'Analysis completed.');
 
       if (currentUser) {

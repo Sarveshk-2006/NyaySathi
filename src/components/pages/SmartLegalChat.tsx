@@ -5,6 +5,7 @@ import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '../../contexts/AuthContext';
 import { PageContainer } from '../layout/PageContainer';
 import { Card } from '../shared';
+import { apiUrl } from '../../config/env';
 import ipcDataSource from '../../data/ipc.json';
 import constitutionalRightsDataSource from '../../data/constitutional-rights.json';
 
@@ -86,12 +87,17 @@ const SmartLegalChat = () => {
     setIsLoading(true);
 
     try {
-      const response = await fetch('/api/smart-chat', {
+      const response = await fetch(apiUrl('/api/smart-chat'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message: userMsg, history: historyPayload, context: localContext, preferredLanguage })
       });
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        const errorText = data?.error || `Request failed (${response.status}). Please try again.`;
+        setMessages(prev => [...prev, { role: 'ai', text: errorText }]);
+        return;
+      }
 
       const aiText = data?.text || "I could not generate a response right now. Please try again.";
       setMessages(prev => [...prev, { role: 'ai', text: aiText, sources: data?.sources }]);

@@ -1,17 +1,15 @@
 const { callGeminiAPI } = require('./_lib/gemini');
+const { handlePreflightAndMethod, parseJsonBody } = require('./_lib/http');
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (handlePreflightAndMethod(req, res, 'POST', 'POST, OPTIONS')) return;
 
   try {
-    const { message, history = [], context = '', preferredLanguage = 'auto' } = req.body || {};
-    if (!message || typeof message !== 'string') {
-      return res.status(400).json({ error: 'Missing message' });
+    const body = await parseJsonBody(req);
+    const { message, history = [], context = '', preferredLanguage = 'auto' } = body;
+
+    if (!message || typeof message !== 'string' || !message.trim()) {
+      return res.status(400).json({ error: 'Missing or empty message' });
     }
 
     const trimText = (value, limit = 4000) => {
@@ -22,15 +20,18 @@ module.exports = async function handler(req, res) {
 
     const recentHistory = Array.isArray(history) ? history.slice(-6) : [];
     const historyText = recentHistory
-      .map(h => `${h.role || 'user'}: ${trimText(h.text || h.message || '', 700)}`)
+      .map((h) => `${h?.role || 'user'}: ${trimText(h?.text || h?.message || '', 700)}`)
       .join('\n');
 
-    const lang = (preferredLanguage || 'auto').toLowerCase();
+    const lang = (typeof preferredLanguage === 'string' ? preferredLanguage : 'auto').toLowerCase();
     const languageInstruction =
-      lang === 'hi' ? 'Respond entirely in Hindi.' :
-      lang === 'mr' ? 'Respond entirely in Marathi.' :
-      lang === 'en' ? 'Respond entirely in English.' :
-      "Detect the user's language (Hindi/English/Marathi preferred); if uncertain, respond in clear English.";
+      lang === 'hi'
+        ? 'Respond entirely in Hindi.'
+        : lang === 'mr'
+          ? 'Respond entirely in Marathi.'
+          : lang === 'en'
+            ? 'Respond entirely in English.'
+            : "Detect the user's language (Hindi/English/Marathi preferred); if uncertain, respond in clear English.";
 
     const systemPrompt = `You are a helpful, bilingual Indian legal assistant for everyday citizens.
 - Stay concise (under 180 words), friendly, and non-intimidating.
@@ -44,12 +45,26 @@ module.exports = async function handler(req, res) {
 - Language preference: ${languageInstruction}`;
 
     const userQuery = `PREFERRED LANGUAGE: ${lang || 'auto'}
-USER QUESTION:\n${trimText(message, 1200)}\n\nLOCAL CONTEXT (may be partial):\n${trimText(context, 3500) || 'None provided'}\n\nRECENT TURNS:\n${historyText || 'No prior conversation'}\n\nRespond following the system instructions above.`;
+USER QUESTION:
+${trimText(message.trim(), 1200)}
 
-    const { text, sources } = await callGeminiAPI(userQuery, systemPrompt, false);
-    res.json({ text, sources });
+LOCAL CONTEXT (may be partial):
+${trimText(context, 3500) || 'None provided'}
+
+RECENT TURNS:
+${historyText || 'No prior conversation'}
+
+Respond following the system instructions above.`;
+
+    const aiResult = await callGeminiAPI(userQuery, systemPrompt, false);
+    if (!aiResult.ok) {
+      return res.status(aiResult.status).json({ error: aiResult.error });
+    }
+
+    return res.status(200).json({ text: aiResult.text, sources: aiResult.sources });
   } catch (error) {
-    console.error('[API] Error in /api/smart-chat:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    const status = error?.statusCode || 500;
+    console.error('[API] Error in /api/smart-chat:', error.message);
+    return res.status(status).json({ error: status === 400 ? error.message : 'Internal server error' });
   }
 };

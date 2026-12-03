@@ -1,6 +1,7 @@
-const https = require('https');
+const { config } = require('./_lib/config');
+const { handlePreflightAndMethod } = require('./_lib/http');
 
-const ADVOCATES_PDF_URL = process.env.ADVOCATES_PDF_URL || 'https://cdnbbsr.s3waas.gov.in/s3ec04c6b8c8d762da15fa8dbbdfb6baf9/uploads/2024/02/2024020527.pdf';
+const ADVOCATES_PDF_URL = config.advocatesPdfUrl;
 const ADVOCATES_CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
 
 // Module-level cache (persists across warm invocations)
@@ -28,16 +29,11 @@ const MOCK_ADVOCATES = [
 ];
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'GET') return res.status(405).json({ error: 'Method not allowed' });
+  if (handlePreflightAndMethod(req, res, 'GET', 'GET, OPTIONS')) return;
 
   try {
     const now = Date.now();
-    const { refresh } = req.query;
+    const { refresh } = req.query || {};
 
     if (refresh === 'true') {
       advocatesCache = { fetchedAt: 0, data: [], sourceUrl: ADVOCATES_PDF_URL };

@@ -1,17 +1,21 @@
 const { callGeminiAPI } = require('./_lib/gemini');
+const { handlePreflightAndMethod, parseJsonBody } = require('./_lib/http');
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (handlePreflightAndMethod(req, res, 'POST', 'POST, OPTIONS')) return;
 
   try {
-    const { caseType, description, evidence, defendant, plaintiff, state, facts } = req.body;
+    const body = await parseJsonBody(req);
+    const { caseType, description, evidence, defendant, plaintiff, state, facts } = body;
 
-    if (!caseType || !description) {
+    if (
+      !caseType ||
+      typeof caseType !== 'string' ||
+      !caseType.trim() ||
+      !description ||
+      typeof description !== 'string' ||
+      !description.trim()
+    ) {
       return res.status(400).json({ error: 'Missing required fields: caseType and description' });
     }
 
@@ -53,38 +57,43 @@ Provide a structured analysis in the following format:
 ## IMPORTANT DISCLAIMER
 This is a predictive analysis based on patterns and should not replace professional legal counsel.`;
 
-    const userQuery = `Case Type: ${caseType}
+    const userQuery = `Case Type: ${caseType.trim()}
 
 Case Description:
-${description}
+${description.trim().slice(0, 6000)}
 
-${evidence ? `Evidence Available:\n${evidence}` : ''}
-${plaintiff ? `Plaintiff: ${plaintiff}` : ''}
-${defendant ? `Defendant: ${defendant}` : ''}
-${state ? `Jurisdiction: ${state}` : ''}
-${facts ? `Key Facts:\n${facts}` : ''}
+${evidence ? `Evidence Available:\n${String(evidence).slice(0, 2000)}` : ''}
+${plaintiff ? `Plaintiff: ${String(plaintiff).slice(0, 200)}` : ''}
+${defendant ? `Defendant: ${String(defendant).slice(0, 200)}` : ''}
+${state ? `Jurisdiction: ${String(state).slice(0, 200)}` : ''}
+${facts ? `Key Facts:\n${String(facts).slice(0, 2000)}` : ''}
 
 Based on the above information, provide a comprehensive case outcome prediction.`;
 
-    const { text, sources } = await callGeminiAPI(userQuery, systemPrompt, false);
+    const aiResult = await callGeminiAPI(userQuery, systemPrompt, false);
+    if (!aiResult.ok) {
+      return res.status(aiResult.status).json({ error: aiResult.error });
+    }
 
-    const outcomeMatch = text.match(/PREDICTED OUTCOME[\s\S]*?\[?([A-Za-z\/\s]+)\]?/i);
+    const text = aiResult.text;
+    const outcomeMatch = text.match(/PREDICTED OUTCOME[\s\S]*?\[?([A-Za-z/\s]+)\]?/i);
     const confidenceMatch = text.match(/CONFIDENCE LEVEL[\s\S]*?(\d+)[-–]?(\d+)?%/i);
 
     const predictedOutcome = outcomeMatch ? outcomeMatch[1].trim() : 'Analysis Required';
-    const confidence = confidenceMatch ? parseInt(confidenceMatch[1]) : 60;
+    const confidence = confidenceMatch ? parseInt(confidenceMatch[1], 10) : 60;
 
-    res.json({
+    return res.status(200).json({
       prediction: predictedOutcome,
       confidence,
       analysis: text,
-      sources,
+      sources: aiResult.sources,
       similarCasesCount: 0,
       similarCases: [],
       timestamp: new Date().toISOString(),
     });
   } catch (error) {
-    console.error('[API] Error in /api/predict-outcome:', error);
-    res.status(500).json({ error: 'Internal server error', details: error.message });
+    const status = error?.statusCode || 500;
+    console.error('[API] Error in /api/predict-outcome:', error.message);
+    return res.status(status).json({ error: status === 400 ? error.message : 'Internal server error' });
   }
 };

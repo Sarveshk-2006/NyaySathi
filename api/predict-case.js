@@ -1,17 +1,15 @@
 const { callGeminiAPI } = require('./_lib/gemini');
+const { handlePreflightAndMethod, parseJsonBody } = require('./_lib/http');
 
 module.exports = async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (handlePreflightAndMethod(req, res, 'POST', 'POST, OPTIONS')) return;
 
   try {
-    const { caseDescription } = req.body;
-    if (!caseDescription) {
-      return res.status(400).json({ error: 'Missing caseDescription' });
+    const body = await parseJsonBody(req);
+    const { caseDescription } = body;
+
+    if (!caseDescription || typeof caseDescription !== 'string' || !caseDescription.trim()) {
+      return res.status(400).json({ error: 'Missing or empty caseDescription' });
     }
 
     const systemPrompt = `You are an expert Indian legal analyst AI specializing in case outcome prediction.
@@ -22,10 +20,15 @@ module.exports = async function handler(req, res) {
 - Include applicable IPC sections and potential penalties
 - Always include a disclaimer that this is predictive analysis only`;
 
-    const { text, sources } = await callGeminiAPI(caseDescription, systemPrompt, true);
-    res.json({ text, sources });
+    const aiResult = await callGeminiAPI(caseDescription.trim().slice(0, 8000), systemPrompt, true);
+    if (!aiResult.ok) {
+      return res.status(aiResult.status).json({ error: aiResult.error });
+    }
+
+    return res.status(200).json({ text: aiResult.text, sources: aiResult.sources });
   } catch (error) {
-    console.error('[API] Error in /api/predict-case:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    const status = error?.statusCode || 500;
+    console.error('[API] Error in /api/predict-case:', error.message);
+    return res.status(status).json({ error: status === 400 ? error.message : 'Internal server error' });
   }
 };

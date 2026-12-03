@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Home, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { PageContainer, Card } from '../shared';
+import { apiUrl } from '../../config/env';
 
 interface AdvocateFinderProps {
   onProfileSelect: (lawyer: any) => void;
@@ -14,13 +15,13 @@ const AdvocateFinder = ({ onProfileSelect }: AdvocateFinderProps) => {
   const [sourceUrl, setSourceUrl] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSpecialty, setSelectedSpecialty] = useState<string>('all');
-  
+
   useEffect(() => {
     const fetchAdvocates = async () => {
       setIsLoading(true);
       setError(null);
       try {
-        const response = await fetch('/api/advocates');
+        const response = await fetch(apiUrl('/api/advocates'));
         if (!response.ok) {
           const errResult = await response.json().catch(() => null);
           throw new Error(errResult?.error || 'Failed to load advocates');
@@ -44,21 +45,21 @@ const AdvocateFinder = ({ onProfileSelect }: AdvocateFinderProps) => {
 
   useEffect(() => {
     let results = allLawyers;
-    
+
     if (searchQuery.trim()) {
       const query = searchQuery.toLowerCase();
-      results = results.filter(lawyer => 
+      results = results.filter(lawyer =>
         lawyer.name?.toLowerCase().includes(query) ||
         lawyer.city?.toLowerCase().includes(query) ||
         lawyer.specialty?.toLowerCase().includes(query) ||
         lawyer.enrollmentNo?.toLowerCase().includes(query)
       );
     }
-    
+
     if (selectedSpecialty !== 'all') {
       results = results.filter(lawyer => lawyer.specialty === selectedSpecialty);
     }
-    
+
     setFilteredLawyers(results);
   }, [searchQuery, selectedSpecialty, allLawyers]);
 
@@ -118,13 +119,13 @@ const AdvocateFinder = ({ onProfileSelect }: AdvocateFinderProps) => {
               <Card key={lawyer.id} className="p-8 hover:-translate-y-2 transition-all duration-300 group">
                 <div className="flex items-center gap-5 mb-6">
                   <div className="relative">
-                    <img src={lawyer.imageUrl} className="w-20 h-20 rounded-full object-cover border-4 border-white shadow-lg" alt={lawyer.name} onError={(e:any)=>e.target.src='https://placehold.co/100'} />
+                    <img src={lawyer.imageUrl} className="w-20 h-20 rounded-full object-cover border-4 border-white shadow-lg" alt={lawyer.name} onError={(e: any) => e.target.src = 'https://placehold.co/100'} />
                     <div className="absolute bottom-0 right-0 w-5 h-5 bg-green-500 border-2 border-white rounded-full"></div>
                   </div>
                   <div>
                     <h3 className="font-serif font-bold text-xl text-slate-900">{lawyer.name}</h3>
                     <p className="text-sm text-amber-600 font-bold tracking-wide uppercase mt-1">{lawyer.specialty}</p>
-                    <div className="flex items-center gap-1 text-sm text-slate-500 mt-1"><Home className="w-3 h-3"/> {lawyer.city}</div>
+                    <div className="flex items-center gap-1 text-sm text-slate-500 mt-1"><Home className="w-3 h-3" /> {lawyer.city}</div>
                   </div>
                 </div>
                 <div className="text-sm text-slate-600 bg-slate-50 p-5 rounded-2xl mb-8 border border-slate-100 space-y-2">
@@ -142,7 +143,7 @@ const AdvocateFinder = ({ onProfileSelect }: AdvocateFinderProps) => {
                   </div>
                 </div>
                 <button onClick={() => onProfileSelect(lawyer)} className="w-full py-4 bg-slate-900 text-white font-bold rounded-xl shadow-lg shadow-slate-900/20 hover:bg-slate-800 transition-all flex items-center justify-center gap-2 group-hover:scale-[1.02]">
-                  View Full Profile <ArrowRight className="w-4 h-4"/>
+                  View Full Profile <ArrowRight className="w-4 h-4" />
                 </button>
               </Card>
             ))}

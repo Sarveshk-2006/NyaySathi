@@ -25,9 +25,14 @@ dist-ssr
 
 # Environment files (never commit secrets)
 .env
-.env.local
-.env.production
+.env.*
+!.env.example
 backend/.env
+backend/.env.*
+!backend/.env.example
+api/.env
+api/.env.*
+!api/.env.example
 
 # Python virtual env & compiled files
 .venv

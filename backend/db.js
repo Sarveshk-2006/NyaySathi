@@ -1,26 +1,39 @@
 const mysql = require('mysql2');
-require('dotenv').config();
+const { config } = require('./config/env');
 
-// Create the connection pool
-const pool = mysql.createPool({
-  host: 'localhost',
-  user: 'root',           // Your MySQL username
-  password: 'S@rvesh.3',   // Your MySQL password (make sure this is correct!)
-  database: 'nyay_saathi_db',
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
-});
+let poolPromise = null;
 
-// Test the connection on startup
-pool.getConnection((err, connection) => {
-  if (err) {
-    console.error('❌ Database connection failed:', err.message);
-  } else {
-    console.log('✅ Connected to MySQL database');
-    connection.release();
-  }
-});
+if (config.mysql.configured) {
+  const pool = mysql.createPool({
+    host: config.mysql.host,
+    port: config.mysql.port,
+    user: config.mysql.user,
+    password: config.mysql.password,
+    database: config.mysql.database,
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0,
+  });
 
-// Export promise-based pool for async/await use
-module.exports = pool.promise();
+  pool.getConnection((err, connection) => {
+    if (err) {
+      console.error('❌ Database connection failed:', err.message);
+    } else {
+      console.log('✅ Connected to MySQL database');
+      connection.release();
+    }
+  });
+
+  poolPromise = pool.promise();
+} else {
+  // Keep optional MySQL integration non-fatal when credentials are absent
+  poolPromise = {
+    query: async () => {
+      throw new Error(
+        'MySQL is not configured. Set MYSQL_HOST, MYSQL_USER, MYSQL_PASSWORD, and MYSQL_DATABASE in backend/.env.'
+      );
+    },
+  };
+}
+
+module.exports = poolPromise;

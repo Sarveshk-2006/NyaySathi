@@ -1,6 +1,7 @@
 // Bidirectional Sync Service between Court Portal and Citizen Portal
 
 import { Case, CaseStatus, Hearing } from '../types/court';
+import { apiUrl } from '../config/env';
 
 export interface CitizenCaseUpdate {
   caseId: string;
@@ -57,7 +58,7 @@ export const syncCaseStatusToCitizen = async (
     };
 
     // Send to backend API
-    const response = await fetch('/api/sync/court-to-citizen', {
+    const response = await fetch(apiUrl('/api/sync/court-to-citizen'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -108,7 +109,7 @@ export const syncHearingScheduleToCitizen = async (
       timestamp: new Date(),
     };
 
-    const response = await fetch('/api/sync/court-to-citizen', {
+    const response = await fetch(apiUrl('/api/sync/court-to-citizen'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -161,7 +162,7 @@ export const syncNoticeIssuedToCitizen = async (
       timestamp: new Date(),
     };
 
-    const response = await fetch('/api/sync/court-to-citizen', {
+    const response = await fetch(apiUrl('/api/sync/court-to-citizen'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -210,7 +211,7 @@ export const syncOrderToCitizen = async (
       timestamp: new Date(),
     };
 
-    const response = await fetch('/api/sync/court-to-citizen', {
+    const response = await fetch(apiUrl('/api/sync/court-to-citizen'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -291,7 +292,7 @@ const sendNotificationToCitizen = async (
 ): Promise<void> => {
   try {
     // Send in-app notification
-    await fetch('/api/notifications/send', {
+    await fetch(apiUrl('/api/notifications/send'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -317,7 +318,7 @@ const sendHearingReminder = async (
 ): Promise<void> => {
   try {
     // Send SMS
-    await fetch('/api/sms/send', {
+    await fetch(apiUrl('/api/sms/send'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -329,7 +330,7 @@ const sendHearingReminder = async (
     });
 
     // Send Email
-    await fetch('/api/email/send', {
+    await fetch(apiUrl('/api/email/send'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

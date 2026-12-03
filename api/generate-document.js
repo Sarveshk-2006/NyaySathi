@@ -1,18 +1,22 @@
 const { callGeminiAPI } = require('./_lib/gemini');
+const { handlePreflightAndMethod, parseJsonBody } = require('./_lib/http');
 
 module.exports = async function handler(req, res) {
-  // CORS headers
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+  if (handlePreflightAndMethod(req, res, 'POST', 'POST, OPTIONS')) return;
 
   try {
-    const { docType, formData } = req.body;
-    if (!docType || !formData) {
-      return res.status(400).json({ error: 'Missing docType or formData' });
+    const body = await parseJsonBody(req);
+    const { docType, formData } = body;
+
+    if (
+      !docType ||
+      typeof docType !== 'string' ||
+      !docType.trim() ||
+      !formData ||
+      typeof formData !== 'object' ||
+      Array.isArray(formData)
+    ) {
+      return res.status(400).json({ error: 'Missing or invalid docType or formData' });
     }
 
     const systemPrompt = `You are an expert Indian legal assistant AI. Generate professional, legally accurate documents based on the provided details.
@@ -23,11 +27,16 @@ module.exports = async function handler(req, res) {
 - Include date, place, and party details as provided
 - Make the document complete and ready to use`;
 
-    const userQuery = `Generate a "${docType}" document with the following details: ${JSON.stringify(formData)}`;
-    const { text, sources } = await callGeminiAPI(userQuery, systemPrompt, false);
-    res.json({ text, sources });
+    const userQuery = `Generate a "${docType.trim()}" document with the following details: ${JSON.stringify(formData).slice(0, 6000)}`;
+    const aiResult = await callGeminiAPI(userQuery, systemPrompt, false);
+    if (!aiResult.ok) {
+      return res.status(aiResult.status).json({ error: aiResult.error });
+    }
+
+    return res.status(200).json({ text: aiResult.text, sources: aiResult.sources });
   } catch (error) {
-    console.error('[API] Error in /api/generate-document:', error);
-    res.status(500).json({ error: 'Internal server error' });
+    const status = error?.statusCode || 500;
+    console.error('[API] Error in /api/generate-document:', error.message);
+    return res.status(status).json({ error: status === 400 ? error.message : 'Internal server error' });
   }
 };

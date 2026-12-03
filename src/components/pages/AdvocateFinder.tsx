@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Home, ArrowRight, Loader2, AlertCircle } from 'lucide-react';
 import { PageContainer, Card } from '../shared';
+import { apiUrl } from '../../config/env';
 
 interface AdvocateFinderProps {
   onProfileSelect: (lawyer: any) => void;
@@ -20,7 +21,7 @@ const AdvocateFinder = ({ onProfileSelect }: AdvocateFinderProps) => {
       setIsLoading(true);
       setError(null);
       try {
-        const response = await fetch('/api/advocates');
+        const response = await fetch(apiUrl('/api/advocates'));
         if (!response.ok) {
           const errResult = await response.json().catch(() => null);
           throw new Error(errResult?.error || 'Failed to load advocates');

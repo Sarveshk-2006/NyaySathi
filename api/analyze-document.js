@@ -1,30 +1,38 @@
 const { callGeminiAPI } = require('./_lib/gemini');
+const { handlePreflightAndMethod } = require('./_lib/http');
 
-// Vercel serverless: parse multipart form data manually
-const parseMultipartBody = (req) => {
-  return new Promise((resolve, reject) => {
+const MAX_UPLOAD_BYTES = 4.5 * 1024 * 1024; // Vercel serverless request body limit
+
+const parseMultipartBody = (req) =>
+  new Promise((resolve, reject) => {
     const chunks = [];
-    req.on('data', chunk => chunks.push(chunk));
-    req.on('end', () => {
-      const body = Buffer.concat(chunks);
-      resolve(body);
+    let total = 0;
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > MAX_UPLOAD_BYTES) {
+        const err = new Error('File exceeds Vercel serverless 4.5MB payload limit.');
+        err.statusCode = 413;
+        req.destroy(err);
+        return reject(err);
+      }
+      chunks.push(chunk);
     });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
-};
 
 const extractTextFromBuffer = (buffer, mimetype) => {
   if (mimetype === 'text/plain' || mimetype === 'text/markdown') {
     return buffer.toString('utf8');
   }
-  // For PDF and DOC, extract printable text (basic extraction)
-  return buffer.toString('utf8', 0, Math.min(50000, buffer.length))
+  // Phase 2A: basic text extraction preserved; full PDF/DOCX parser scheduled for next phase
+  return buffer
+    .toString('utf8', 0, Math.min(50000, buffer.length))
     .replace(/[^\x20-\x7E\n]/g, ' ')
     .replace(/\s{2,}/g, ' ')
     .trim();
 };
 
-// Parse multipart/form-data to extract file buffer
 const parseMultipartFormData = (body, contentType) => {
   const boundaryMatch = contentType.match(/boundary=([^\s;]+)/);
   if (!boundaryMatch) return null;
@@ -40,7 +48,6 @@ const parseMultipartFormData = (body, contentType) => {
       const filename = filenameMatch ? filenameMatch[1] : 'unknown';
       const fileContentType = contentTypeMatch ? contentTypeMatch[1].trim() : 'application/octet-stream';
 
-      // Find the actual data after double CRLF
       const headerEnd = part.indexOf('\r\n\r\n');
       if (headerEnd === -1) continue;
 
@@ -53,31 +60,26 @@ const parseMultipartFormData = (body, contentType) => {
   return null;
 };
 
-const handler = async function(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+const handler = async function (req, res) {
+  if (handlePreflightAndMethod(req, res, 'POST', 'POST, OPTIONS')) return;
 
   try {
     const contentType = req.headers['content-type'] || '';
-    const rawBody = await parseMultipartBody(req);
-
     if (!contentType.includes('multipart/form-data')) {
       return res.status(400).json({ error: 'Request must be multipart/form-data' });
     }
 
+    const rawBody = await parseMultipartBody(req);
     const fileInfo = parseMultipartFormData(rawBody, contentType);
     if (!fileInfo) {
       return res.status(400).json({ error: 'No file found in request.' });
     }
 
     const { filename, mimetype, buffer } = fileInfo;
-
     const supportedTypes = [
-      'application/pdf', 'text/plain', 'text/markdown',
+      'application/pdf',
+      'text/plain',
+      'text/markdown',
       'application/msword',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
     ];
@@ -86,11 +88,11 @@ const handler = async function(req, res) {
       return res.status(400).json({ error: 'Unsupported file type. Please upload a PDF, TXT, or DOC file.' });
     }
 
-    let documentText = extractTextFromBuffer(buffer, mimetype);
-    documentText = documentText.replace(/\s+/g, ' ').trim();
-
+    let documentText = extractTextFromBuffer(buffer, mimetype).replace(/\s+/g, ' ').trim();
     if (documentText.length < 50) {
-      return res.status(400).json({ error: 'Document is too short or could not be read. Please ensure the document has sufficient content.' });
+      return res.status(400).json({
+        error: 'Document is too short or could not be read. Please ensure the document has sufficient readable text.',
+      });
     }
 
     if (documentText.length > 50000) {
@@ -126,16 +128,16 @@ const handler = async function(req, res) {
 
 Format with clear headings and bullet points.`;
 
-    const { text, sources } = await callGeminiAPI(documentText, systemPrompt, false);
-
-    if (text.startsWith('Error:')) {
-      return res.status(500).json({ error: text });
+    const aiResult = await callGeminiAPI(documentText, systemPrompt, false);
+    if (!aiResult.ok) {
+      return res.status(aiResult.status).json({ error: aiResult.error });
     }
 
-    res.json({ text, sources, fileName: filename });
+    return res.status(200).json({ text: aiResult.text, sources: aiResult.sources, fileName: filename });
   } catch (error) {
-    console.error('[API] Error in /api/analyze-document:', error);
-    res.status(500).json({ error: 'Internal server error.', details: error.message });
+    const status = error?.statusCode || 500;
+    console.error('[API] Error in /api/analyze-document:', error.message);
+    return res.status(status).json({ error: status === 413 ? error.message : 'Internal server error.' });
   }
 };
 

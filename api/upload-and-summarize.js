@@ -1,14 +1,25 @@
 const { callGeminiAPI } = require('./_lib/gemini');
+const { handlePreflightAndMethod } = require('./_lib/http');
 
-// Same multipart parser as analyze-document
-const parseMultipartBody = (req) => {
-  return new Promise((resolve, reject) => {
+const MAX_UPLOAD_BYTES = 4.5 * 1024 * 1024;
+
+const parseMultipartBody = (req) =>
+  new Promise((resolve, reject) => {
     const chunks = [];
-    req.on('data', chunk => chunks.push(chunk));
+    let total = 0;
+    req.on('data', (chunk) => {
+      total += chunk.length;
+      if (total > MAX_UPLOAD_BYTES) {
+        const err = new Error('File exceeds Vercel serverless 4.5MB payload limit.');
+        err.statusCode = 413;
+        req.destroy(err);
+        return reject(err);
+      }
+      chunks.push(chunk);
+    });
     req.on('end', () => resolve(Buffer.concat(chunks)));
     req.on('error', reject);
   });
-};
 
 const parseMultipartFormData = (body, contentType) => {
   const boundaryMatch = contentType.match(/boundary=([^\s;]+)/);
@@ -37,32 +48,26 @@ const parseMultipartFormData = (body, contentType) => {
   return null;
 };
 
-const handler = async function(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+const handler = async function (req, res) {
+  if (handlePreflightAndMethod(req, res, 'POST', 'POST, OPTIONS')) return;
 
   try {
     const contentType = req.headers['content-type'] || '';
-    const rawBody = await parseMultipartBody(req);
-
     if (!contentType.includes('multipart/form-data')) {
       return res.status(400).json({ error: 'Request must be multipart/form-data' });
     }
 
+    const rawBody = await parseMultipartBody(req);
     const fileInfo = parseMultipartFormData(rawBody, contentType);
     if (!fileInfo) {
       return res.status(400).json({ error: 'No file found in request.' });
     }
 
-    const { filename, mimetype, buffer } = fileInfo;
-
+    const { mimetype, buffer } = fileInfo;
     let documentText = '';
     if (mimetype === 'application/pdf') {
-      documentText = buffer.toString('utf8', 0, Math.min(50000, buffer.length))
+      documentText = buffer
+        .toString('utf8', 0, Math.min(50000, buffer.length))
         .replace(/[^\x20-\x7E\n]/g, ' ');
     } else if (mimetype === 'text/plain') {
       documentText = buffer.toString('utf8');
@@ -71,7 +76,6 @@ const handler = async function(req, res) {
     }
 
     documentText = documentText.trim().replace(/\s+/g, ' ');
-
     if (documentText.length < 50) {
       return res.status(400).json({ error: 'Document is too short or could not be read.' });
     }
@@ -84,11 +88,16 @@ const handler = async function(req, res) {
 - Provide a brief overall assessment
 Keep the summary concise but comprehensive.`;
 
-    const { text, sources } = await callGeminiAPI(documentText, systemPrompt, false);
-    res.json({ text, sources });
+    const aiResult = await callGeminiAPI(documentText, systemPrompt, false);
+    if (!aiResult.ok) {
+      return res.status(aiResult.status).json({ error: aiResult.error });
+    }
+
+    return res.status(200).json({ text: aiResult.text, sources: aiResult.sources });
   } catch (error) {
-    console.error('[API] Error in /api/upload-and-summarize:', error);
-    res.status(500).json({ error: 'Internal server error', details: error.message });
+    const status = error?.statusCode || 500;
+    console.error('[API] Error in /api/upload-and-summarize:', error.message);
+    return res.status(status).json({ error: status === 413 ? error.message : 'Internal server error.' });
   }
 };
 
