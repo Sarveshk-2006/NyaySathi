@@ -99,9 +99,9 @@ const HearingSuccessRate = () => {
   if (!hasPermission(PERMISSIONS.ANALYTICS_VIEW)) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-6">
-        <div className="bg-white rounded-xl shadow-lg p-8 text-center max-w-md">
+        <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-8 text-center max-w-md">
           <XCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-          <h2 className="text-2xl font-bold text-slate-900 mb-2">Access Denied</h2>
+          <h2 className="text-2xl font-serif font-bold text-slate-900 mb-2">Access Denied</h2>
           <p className="text-slate-600">You don&apos;t have permission to view analytics.</p>
         </div>
       </div>
@@ -109,29 +109,34 @@ const HearingSuccessRate = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 sm:p-6">
+    <div className="min-h-screen bg-slate-50 py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* Institutional Header */}
-        <div className="bg-slate-900 rounded-3xl shadow-sm border border-slate-800 p-6 sm:p-7 text-white">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        {/* NyaySathi Court Portal Header Banner */}
+        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-3xl shadow-xl border border-slate-800 p-7 sm:p-8 text-white relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-72 h-72 bg-amber-500/15 rounded-full blur-3xl -mr-16 -mt-16 pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl -ml-16 -mb-16 pointer-events-none" />
+
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 relative z-10">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-teal-300 text-xs font-semibold mb-2">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-amber-300 text-xs font-semibold mb-3">
                 NyaySathi Court Portal · Data Science &amp; Legal Analytics
               </div>
-              <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white flex items-center gap-3">
-                <BarChart3 className="w-7 h-7 text-teal-400 shrink-0" />
-                Judicial Intelligence &amp; Analytics Dashboard
+              <h1 className="text-2xl sm:text-4xl font-serif font-bold text-white flex items-center gap-3 tracking-tight">
+                <div className="p-2.5 rounded-2xl bg-white/10 border border-white/15 text-amber-400 shrink-0">
+                  <BarChart3 className="w-7 h-7" />
+                </div>
+                Judicial Intelligence &amp; Analytics
               </h1>
-              <p className="text-slate-300 mt-1.5 text-sm">
-                Dataset-backed case trends, IPC &amp; sentencing statistics, NLP &amp; ML evaluations, and NJDG reference context
+              <p className="text-slate-300 mt-2 text-sm sm:text-base max-w-3xl font-light leading-relaxed">
+                Explore historical appellate trends, statutory IPC sentencing matrices, NLP &amp; ML research benchmarks, and NJDG data provenance.
               </p>
             </div>
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={loadAnalytics}
                 disabled={loading}
-                className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-sm font-semibold transition-all flex items-center gap-2 border border-white/20 disabled:opacity-50"
+                className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-sm font-semibold transition-all flex items-center gap-2 border border-white/20 backdrop-blur-sm disabled:opacity-50"
               >
                 <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
                 Refresh
@@ -140,7 +145,7 @@ const HearingSuccessRate = () => {
                 <button
                   type="button"
                   onClick={downloadReport}
-                  className="px-5 py-2.5 bg-teal-700 hover:bg-teal-600 text-white rounded-xl text-sm font-bold transition-all shadow flex items-center gap-2"
+                  className="px-5 py-2.5 bg-amber-500 hover:bg-amber-600 text-white rounded-xl text-sm font-bold transition-all shadow-lg shadow-amber-500/20 flex items-center gap-2"
                 >
                   <Download className="w-4 h-4" />
                   Export Summary
@@ -150,33 +155,35 @@ const HearingSuccessRate = () => {
           </div>
         </div>
 
-        {/* Live Firestore Court Docket Summary (real synced counts only) */}
+        {/* Live Firestore Court Docket Bar */}
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <Briefcase className="w-5 h-5 text-blue-700" />
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-700 shrink-0">
+                <Briefcase className="w-5 h-5" />
+              </div>
               <div>
                 <h2 className="text-sm font-bold text-slate-900">Live Firestore Court Docket</h2>
                 <p className="text-xs text-slate-500">
-                  Real-time case count from NyaySathi&apos;s synced Firestore cases collection (separate from historical &amp; NJDG datasets)
+                  Synced case records from NyaySathi&apos;s Court Portal (kept separate from historical datasets and NJDG)
                 </p>
               </div>
             </div>
             {casesLoading ? (
-              <span className="text-xs text-slate-500">Syncing Firestore docket...</span>
+              <span className="text-xs text-slate-500 font-medium">Syncing Firestore docket...</span>
             ) : firestoreCases.length === 0 ? (
-              <span className="text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg">
+              <span className="text-xs text-slate-600 bg-slate-100 px-3.5 py-1.5 rounded-xl font-medium">
                 No court cases currently stored in Firestore
               </span>
             ) : (
-              <div className="flex flex-wrap gap-3 text-xs font-semibold">
-                <span className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800">
+              <div className="flex flex-wrap gap-2.5 text-xs font-bold">
+                <span className="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white">
                   Total Cases: {firestoreCases.length}
                 </span>
-                <span className="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-800 border border-blue-200">
+                <span className="px-3.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">
                   Active: {activeFirestoreCount}
                 </span>
-                <span className="px-3 py-1.5 rounded-lg bg-teal-50 text-teal-800 border border-teal-200">
+                <span className="px-3.5 py-1.5 rounded-xl bg-slate-100 text-slate-800 border border-slate-200">
                   Disposed: {disposedFirestoreCount}
                 </span>
               </div>
@@ -186,8 +193,8 @@ const HearingSuccessRate = () => {
 
         {/* Unified Judicial Intelligence Dashboard */}
         {loading ? (
-          <div className="bg-white rounded-2xl shadow-sm p-12 text-center border border-slate-200">
-            <div className="animate-spin rounded-full h-10 w-10 border-4 border-slate-200 border-t-teal-700 mx-auto mb-3"></div>
+          <div className="bg-white rounded-2xl shadow-sm p-14 text-center border border-slate-200">
+            <div className="animate-spin rounded-full h-10 w-10 border-4 border-slate-200 border-t-amber-500 mx-auto mb-3"></div>
             <p className="text-slate-600 text-sm font-medium">Loading validated judicial analytics...</p>
           </div>
         ) : error ? (

@@ -15,8 +15,9 @@ const JudicialInsights = () => {
     try {
       const payload = await fetchJudicialAnalytics();
       setData(payload);
-    } catch (err: any) {
-      setError(err?.message || 'Unable to load judicial insights right now.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unable to load judicial insights right now.';
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -32,19 +33,20 @@ const JudicialInsights = () => {
       subtitle="Explore validated statutory sentencing patterns, landmark judgments, and historical appellate statistics."
     >
       {loading ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-14 text-center">
-          <Loader2 className="w-10 h-10 animate-spin text-teal-700 mx-auto mb-3" />
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-14 text-center">
+          <Loader2 className="w-10 h-10 animate-spin text-amber-600 mx-auto mb-3" />
           <p className="text-slate-600 text-sm font-medium">Loading judicial analytics...</p>
         </div>
       ) : error ? (
-        <div className="bg-white rounded-2xl border border-red-200 p-8 flex items-start gap-3">
+        <div className="bg-white rounded-2xl border border-red-200 shadow-sm p-8 flex items-start gap-3">
           <AlertCircle className="w-6 h-6 text-red-600 shrink-0 mt-0.5" />
           <div>
             <h3 className="font-bold text-slate-900">Analytics Unavailable</h3>
             <p className="text-sm text-slate-600 mt-1">{error}</p>
             <button
+              type="button"
               onClick={load}
-              className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-teal-700 text-white text-xs font-semibold rounded-lg hover:bg-teal-800"
+              className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-slate-800"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               Try Again
@@ -59,4 +61,3 @@ const JudicialInsights = () => {
 };
 
 export default JudicialInsights;
-
