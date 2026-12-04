@@ -18,3 +18,4 @@ export { default as ConstitutionalRights } from './ConstitutionalRights';
 export { default as DocumentAnalyzer } from './DocumentAnalyzer';
 export { default as CasePredictor } from './CasePredictor';
 export { default as CaseOutcomePredictor } from './CaseOutcomePredictor';
+export { default as JudicialInsights } from './JudicialInsights';

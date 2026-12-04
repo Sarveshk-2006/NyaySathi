@@ -739,6 +739,33 @@ Format your response in a clear, structured manner with proper headings and bull
 });
 
 
+// --- Analytics Endpoints (Shared generated judicial-analytics.json) ---
+const { getAnalyticsData } = require('../api/_lib/analytics');
+
+app.get('/api/analytics/:section', (req, res) => {
+  const sectionMap = {
+    overview: 'overview',
+    'case-types': 'caseTypes',
+    outcomes: 'outcomes',
+    trends: 'trends',
+    'data-quality': 'dataQuality',
+  };
+  const key = sectionMap[req.params.section];
+  if (!key) {
+    return res.status(404).json({ error: 'Unknown analytics endpoint.' });
+  }
+  const data = getAnalyticsData();
+  if (!data) {
+    return res.status(503).json({ error: 'Judicial analytics data is unavailable.' });
+  }
+  return res.json({
+    schemaVersion: data.schemaVersion,
+    generatedAt: data.generatedAt,
+    provenance: data.provenance,
+    [key]: data[key],
+  });
+});
+
 // --- Start the Server ---
 app.listen(port, () => {
   console.log(`[Server] Legal Buddy backend running on http://localhost:${port}`);

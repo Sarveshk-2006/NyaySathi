@@ -1,0 +1,521 @@
+{
+  "schema_version": "3c.1.0",
+  "model_version": "phase3c-rich_logreg_c05-20261203",
+  "selected_model": "rich_logreg_c05",
+  "selected_model_description": "Word(45k)+Char(25k) TF-IDF + OHE + PrejudgmentStats + LogisticRegression(C=0.5)",
+  "trained_at_utc": "2026-12-03T13:24:53.472427+00:00",
+  "classes": [
+    "Accepted",
+    "Other",
+    "Rejected"
+  ],
+  "allowed_input_columns": [
+    "case_category",
+    "case_type",
+    "case_info"
+  ],
+  "preprocessed_feature_columns": [
+    "case_info_clean",
+    "case_category_clean",
+    "case_type_clean"
+  ],
+  "excluded_leakage_columns": [
+    "Unnamed: 0",
+    "judgement",
+    "proof_sentence",
+    "tokens",
+    "sentences"
+  ],
+  "artifact_size_bytes": 2345387,
+  "runtime_versions": {
+    "python": "3.14.0",
+    "scikit_learn": "1.8.0",
+    "joblib": "1.5.2",
+    "pandas": "2.3.3",
+    "numpy": "2.4.2",
+    "scipy": "1.16.3"
+  },
+  "dataset_provenance": {
+    "dataset_path": "D:\\Nyay-Sathi\\case_files_total.csv",
+    "file_size_bytes": 879162942,
+    "sha256": "ae55529155856f2f5ba78f9f0041eddbdc8d1a489b12052f4f8c80a21501d1ec",
+    "raw_rows": 53446,
+    "dropped_leakage_columns": [
+      "Unnamed: 0",
+      "judgement",
+      "proof_sentence",
+      "tokens",
+      "sentences"
+    ],
+    "rows_after_label_filter": 53444,
+    "rows_after_id_dedup": 44676,
+    "duplicate_name_rows_removed": 8768,
+    "rows_dropped_empty_after_sanitize": 1168,
+    "final_modeled_rows": 43508,
+    "unique_group_ids": 42320,
+    "split_sizes": {
+      "train": 31076,
+      "val": 6216,
+      "test": 6216
+    },
+    "class_distribution_full": {
+      "Rejected": 19436,
+      "Accepted": 17433,
+      "Other": 6639
+    },
+    "class_distribution_train": {
+      "Rejected": 13884,
+      "Accepted": 12451,
+      "Other": 4741
+    },
+    "class_distribution_val": {
+      "Rejected": 2776,
+      "Accepted": 2491,
+      "Other": 949
+    },
+    "class_distribution_test": {
+      "Rejected": 2776,
+      "Accepted": 2491,
+      "Other": 949
+    },
+    "overlap_verification": {
+      "train_val_id_overlap": 0,
+      "train_val_text_overlap": 0,
+      "train_test_id_overlap": 0,
+      "train_test_text_overlap": 0,
+      "val_test_id_overlap": 0,
+      "val_test_text_overlap": 0
+    }
+  },
+  "validation_metrics_winner": {
+    "n_samples": 6216,
+    "classes": [
+      "Accepted",
+      "Other",
+      "Rejected"
+    ],
+    "accuracy": 0.5589,
+    "macro_f1": 0.5588,
+    "weighted_f1": 0.5575,
+    "per_class": {
+      "Accepted": {
+        "precision": 0.5332,
+        "recall": 0.5026,
+        "f1": 0.5175,
+        "support": 2491
+      },
+      "Other": {
+        "precision": 0.7259,
+        "recall": 0.4689,
+        "f1": 0.5698,
+        "support": 949
+      },
+      "Rejected": {
+        "precision": 0.5459,
+        "recall": 0.6401,
+        "f1": 0.5893,
+        "support": 2776
+      }
+    },
+    "confusion_matrix_raw": [
+      [
+        1252,
+        69,
+        1170
+      ],
+      [
+        196,
+        445,
+        308
+      ],
+      [
+        900,
+        99,
+        1777
+      ]
+    ],
+    "confusion_matrix_normalized": [
+      [
+        0.5026,
+        0.0277,
+        0.4697
+      ],
+      [
+        0.2065,
+        0.4689,
+        0.3246
+      ],
+      [
+        0.3242,
+        0.0357,
+        0.6401
+      ]
+    ],
+    "log_loss": 0.87,
+    "mean_ovr_brier": 0.1778,
+    "ece_10_bins": 0.0259,
+    "calibration_bins": [
+      {
+        "bin_low": 0.0,
+        "bin_high": 0.1,
+        "count": 0,
+        "avg_conf": 0.0,
+        "accuracy": 0.0
+      },
+      {
+        "bin_low": 0.1,
+        "bin_high": 0.2,
+        "count": 0,
+        "avg_conf": 0.0,
+        "accuracy": 0.0
+      },
+      {
+        "bin_low": 0.2,
+        "bin_high": 0.3,
+        "count": 0,
+        "avg_conf": 0.0,
+        "accuracy": 0.0
+      },
+      {
+        "bin_low": 0.3,
+        "bin_high": 0.4,
+        "count": 177,
+        "avg_conf": 0.3767,
+        "accuracy": 0.3559
+      },
+      {
+        "bin_low": 0.4,
+        "bin_high": 0.5,
+        "count": 1348,
+        "avg_conf": 0.4652,
+        "accuracy": 0.4607
+      },
+      {
+        "bin_low": 0.5,
+        "bin_high": 0.6,
+        "count": 2331,
+        "avg_conf": 0.5468,
+        "accuracy": 0.5221
+      },
+      {
+        "bin_low": 0.6,
+        "bin_high": 0.7,
+        "count": 1443,
+        "avg_conf": 0.6464,
+        "accuracy": 0.5911
+      },
+      {
+        "bin_low": 0.7,
+        "bin_high": 0.8,
+        "count": 573,
+        "avg_conf": 0.741,
+        "accuracy": 0.7208
+      },
+      {
+        "bin_low": 0.8,
+        "bin_high": 0.9,
+        "count": 187,
+        "avg_conf": 0.8395,
+        "accuracy": 0.8289
+      },
+      {
+        "bin_low": 0.9,
+        "bin_high": 1.0,
+        "count": 157,
+        "avg_conf": 0.9649,
+        "accuracy": 0.9682
+      }
+    ],
+    "roc_auc_ovr_macro": 0.7124,
+    "roc_auc_ovr_weighted": 0.685
+  },
+  "test_metrics_winner": {
+    "n_samples": 6216,
+    "classes": [
+      "Accepted",
+      "Other",
+      "Rejected"
+    ],
+    "accuracy": 0.5706,
+    "macro_f1": 0.5665,
+    "weighted_f1": 0.5688,
+    "per_class": {
+      "Accepted": {
+        "precision": 0.5501,
+        "recall": 0.5203,
+        "f1": 0.5348,
+        "support": 2491
+      },
+      "Other": {
+        "precision": 0.7397,
+        "recall": 0.4552,
+        "f1": 0.5636,
+        "support": 949
+      },
+      "Rejected": {
+        "precision": 0.5553,
+        "recall": 0.6553,
+        "f1": 0.6011,
+        "support": 2776
+      }
+    },
+    "confusion_matrix_raw": [
+      [
+        1296,
+        66,
+        1129
+      ],
+      [
+        189,
+        432,
+        328
+      ],
+      [
+        871,
+        86,
+        1819
+      ]
+    ],
+    "confusion_matrix_normalized": [
+      [
+        0.5203,
+        0.0265,
+        0.4532
+      ],
+      [
+        0.1992,
+        0.4552,
+        0.3456
+      ],
+      [
+        0.3138,
+        0.031,
+        0.6553
+      ]
+    ],
+    "log_loss": 0.8572,
+    "mean_ovr_brier": 0.1743,
+    "ece_10_bins": 0.0138,
+    "calibration_bins": [
+      {
+        "bin_low": 0.0,
+        "bin_high": 0.1,
+        "count": 0,
+        "avg_conf": 0.0,
+        "accuracy": 0.0
+      },
+      {
+        "bin_low": 0.1,
+        "bin_high": 0.2,
+        "count": 0,
+        "avg_conf": 0.0,
+        "accuracy": 0.0
+      },
+      {
+        "bin_low": 0.2,
+        "bin_high": 0.3,
+        "count": 0,
+        "avg_conf": 0.0,
+        "accuracy": 0.0
+      },
+      {
+        "bin_low": 0.3,
+        "bin_high": 0.4,
+        "count": 166,
+        "avg_conf": 0.3778,
+        "accuracy": 0.3494
+      },
+      {
+        "bin_low": 0.4,
+        "bin_high": 0.5,
+        "count": 1357,
+        "avg_conf": 0.4642,
+        "accuracy": 0.4488
+      },
+      {
+        "bin_low": 0.5,
+        "bin_high": 0.6,
+        "count": 2362,
+        "avg_conf": 0.5467,
+        "accuracy": 0.5334
+      },
+      {
+        "bin_low": 0.6,
+        "bin_high": 0.7,
+        "count": 1446,
+        "avg_conf": 0.6437,
+        "accuracy": 0.6279
+      },
+      {
+        "bin_low": 0.7,
+        "bin_high": 0.8,
+        "count": 564,
+        "avg_conf": 0.7418,
+        "accuracy": 0.7447
+      },
+      {
+        "bin_low": 0.8,
+        "bin_high": 0.9,
+        "count": 167,
+        "avg_conf": 0.839,
+        "accuracy": 0.8623
+      },
+      {
+        "bin_low": 0.9,
+        "bin_high": 1.0,
+        "count": 154,
+        "avg_conf": 0.9638,
+        "accuracy": 0.961
+      }
+    ],
+    "roc_auc_ovr_macro": 0.7264,
+    "roc_auc_ovr_weighted": 0.7015
+  },
+  "temporal_audit": {
+    "cutoff_year": 2005,
+    "train_pre_cutoff_rows": 13873,
+    "eval_post_cutoff_rows": 3505,
+    "post_cutoff_metrics": {
+      "n_samples": 3505,
+      "classes": [
+        "Accepted",
+        "Other",
+        "Rejected"
+      ],
+      "accuracy": 0.5255,
+      "macro_f1": 0.5336,
+      "weighted_f1": 0.526,
+      "per_class": {
+        "Accepted": {
+          "precision": 0.5126,
+          "recall": 0.5581,
+          "f1": 0.5344,
+          "support": 1566
+        },
+        "Other": {
+          "precision": 0.7183,
+          "recall": 0.4548,
+          "f1": 0.5569,
+          "support": 398
+        },
+        "Rejected": {
+          "precision": 0.5084,
+          "recall": 0.5107,
+          "f1": 0.5096,
+          "support": 1541
+        }
+      },
+      "confusion_matrix_raw": [
+        [
+          874,
+          32,
+          660
+        ],
+        [
+          116,
+          181,
+          101
+        ],
+        [
+          715,
+          39,
+          787
+        ]
+      ],
+      "confusion_matrix_normalized": [
+        [
+          0.5581,
+          0.0204,
+          0.4215
+        ],
+        [
+          0.2915,
+          0.4548,
+          0.2538
+        ],
+        [
+          0.464,
+          0.0253,
+          0.5107
+        ]
+      ],
+      "log_loss": 0.8788,
+      "mean_ovr_brier": 0.183,
+      "ece_10_bins": 0.0528,
+      "calibration_bins": [
+        {
+          "bin_low": 0.0,
+          "bin_high": 0.1,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.1,
+          "bin_high": 0.2,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.2,
+          "bin_high": 0.3,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.3,
+          "bin_high": 0.4,
+          "count": 64,
+          "avg_conf": 0.3785,
+          "accuracy": 0.4062
+        },
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 728,
+          "avg_conf": 0.4687,
+          "accuracy": 0.4505
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6,
+          "count": 1469,
+          "avg_conf": 0.5471,
+          "accuracy": 0.5017
+        },
+        {
+          "bin_low": 0.6,
+          "bin_high": 0.7,
+          "count": 864,
+          "avg_conf": 0.6447,
+          "accuracy": 0.5775
+        },
+        {
+          "bin_low": 0.7,
+          "bin_high": 0.8,
+          "count": 273,
+          "avg_conf": 0.7396,
+          "accuracy": 0.6117
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 74,
+          "avg_conf": 0.8427,
+          "accuracy": 0.7162
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 33,
+          "avg_conf": 0.9415,
+          "accuracy": 0.9697
+        }
+      ],
+      "roc_auc_ovr_macro": 0.6679,
+      "roc_auc_ovr_weighted": 0.6297
+    }
+  }
+}

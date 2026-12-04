@@ -1,0 +1,2078 @@
+{
+  "metadata": {
+    "schema_version": "3c2.2.0",
+    "model_version": "phase3c2-v2_linearsvc_cal_c05-20261203",
+    "selected_model": "v2_linearsvc_cal_c05",
+    "selected_model_description": "Structured OHE(cat, type) + Calibrated LinearSVC(C=0.5, cv=5)",
+    "trained_at_utc": "2026-12-03T14:57:03.905920+00:00",
+    "classes": [
+      "Accepted",
+      "Other",
+      "Rejected"
+    ],
+    "target_label_semantics": {
+      "Accepted": "Relief/appeal allowed or petition granted based on Jud-IPL outcome extraction",
+      "Rejected": "Appeal/petition dismissed, rejected, or disposed against petitioner relief",
+      "Other": "Mixed, procedural, partial, or non-binary orders from Jud-IPL labeler"
+    },
+    "allowed_input_columns": [
+      "case_category",
+      "case_type"
+    ],
+    "preprocessed_feature_columns": [
+      "case_category_clean",
+      "case_type_clean"
+    ],
+    "excluded_leakage_columns": [
+      "Unnamed: 0",
+      "judgement",
+      "proof_sentence",
+      "tokens",
+      "sentences",
+      "case_info",
+      "case_info_clean"
+    ],
+    "training_configuration": {
+      "random_state": 42,
+      "min_case_type_support": 15,
+      "missingness_policy": "Exclude NaN case_type/case_category in fit; all-zero fallback at inference",
+      "text_policy": "Exclude `case_info` entirely due to unseparable post-judgment text leakage",
+      "selection_criterion": "Highest validation Macro F1 among models beating marginal-prior Log Loss"
+    },
+    "artifact_size_bytes": 3278,
+    "runtime_versions": {
+      "python": "3.14.0",
+      "scikit_learn": "1.8.0",
+      "joblib": "1.5.2",
+      "pandas": "2.3.3",
+      "numpy": "2.4.2",
+      "scipy": "1.16.3"
+    },
+    "dataset_provenance": {
+      "dataset_path": "D:\\Nyay-Sathi\\case_files_total.csv",
+      "file_size_bytes": 879162942,
+      "sha256": "ae55529155856f2f5ba78f9f0041eddbdc8d1a489b12052f4f8c80a21501d1ec",
+      "raw_rows": 53446,
+      "excluded_columns": [
+        "Unnamed: 0",
+        "judgement",
+        "proof_sentence",
+        "tokens",
+        "sentences",
+        "case_info"
+      ],
+      "rows_after_label_filter": 53444,
+      "rows_after_id_dedup": 44676,
+      "duplicate_name_rows_removed": 8768,
+      "rows_missing_case_type_removed": 622,
+      "rows_missing_case_category_removed": 7775,
+      "final_modeled_rows": 36279,
+      "unique_group_ids": 35197,
+      "allowed_categories": [
+        "civil",
+        "criminal"
+      ],
+      "allowed_case_types": [
+        "appeal",
+        "contempt petition",
+        "election petition",
+        "review petition",
+        "special leave petition",
+        "transfer petition",
+        "writ petition"
+      ],
+      "split_sizes": {
+        "train": 25913,
+        "val": 5183,
+        "test": 5183
+      },
+      "class_distribution_full": {
+        "Rejected": 16577,
+        "Accepted": 14855,
+        "Other": 4847
+      },
+      "class_distribution_train": {
+        "Rejected": 11840,
+        "Accepted": 10611,
+        "Other": 3462
+      },
+      "class_distribution_val": {
+        "Rejected": 2368,
+        "Accepted": 2122,
+        "Other": 693
+      },
+      "class_distribution_test": {
+        "Rejected": 2369,
+        "Accepted": 2122,
+        "Other": 692
+      },
+      "overlap_verification": {
+        "train_val_id_overlap": 0,
+        "train_val_group_overlap": 0,
+        "train_val_text_overlap": 0,
+        "train_test_id_overlap": 0,
+        "train_test_group_overlap": 0,
+        "train_test_text_overlap": 0,
+        "val_test_id_overlap": 0,
+        "val_test_group_overlap": 0,
+        "val_test_text_overlap": 0
+      }
+    },
+    "validation_metrics_winner": {
+      "n_samples": 5183,
+      "classes": [
+        "Accepted",
+        "Other",
+        "Rejected"
+      ],
+      "accuracy": 0.4598,
+      "macro_precision": 0.4253,
+      "macro_recall": 0.3573,
+      "macro_f1": 0.2657,
+      "weighted_f1": 0.3145,
+      "per_class": {
+        "Accepted": {
+          "precision": 0.371,
+          "recall": 0.0108,
+          "f1": 0.0211,
+          "support": 2122
+        },
+        "Other": {
+          "precision": 0.4437,
+          "recall": 0.0909,
+          "f1": 0.1509,
+          "support": 693
+        },
+        "Rejected": {
+          "precision": 0.4613,
+          "recall": 0.97,
+          "f1": 0.6253,
+          "support": 2368
+        }
+      },
+      "confusion_matrix_raw": [
+        [
+          23,
+          37,
+          2062
+        ],
+        [
+          10,
+          63,
+          620
+        ],
+        [
+          29,
+          42,
+          2297
+        ]
+      ],
+      "confusion_matrix_normalized": [
+        [
+          0.0108,
+          0.0174,
+          0.9717
+        ],
+        [
+          0.0144,
+          0.0909,
+          0.8947
+        ],
+        [
+          0.0122,
+          0.0177,
+          0.97
+        ]
+      ],
+      "log_loss": 0.9609,
+      "mean_ovr_brier": 0.1979,
+      "ece_10_bins": 0.0039,
+      "calibration_bins": [
+        {
+          "bin_low": 0.0,
+          "bin_high": 0.1,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.1,
+          "bin_high": 0.2,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.2,
+          "bin_high": 0.3,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.3,
+          "bin_high": 0.4,
+          "count": 101,
+          "avg_conf": 0.3815,
+          "accuracy": 0.3762
+        },
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 4950,
+          "avg_conf": 0.462,
+          "accuracy": 0.459
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6,
+          "count": 98,
+          "avg_conf": 0.5271,
+          "accuracy": 0.5204
+        },
+        {
+          "bin_low": 0.6,
+          "bin_high": 0.7,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.7,
+          "bin_high": 0.8,
+          "count": 34,
+          "avg_conf": 0.7675,
+          "accuracy": 0.6471
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        }
+      ],
+      "roc_auc_ovr_macro": 0.5935,
+      "roc_auc_ovr_weighted": 0.5636
+    },
+    "test_metrics_winner": {
+      "n_samples": 5183,
+      "classes": [
+        "Accepted",
+        "Other",
+        "Rejected"
+      ],
+      "accuracy": 0.4565,
+      "macro_precision": 0.3881,
+      "macro_recall": 0.3548,
+      "macro_f1": 0.2647,
+      "weighted_f1": 0.3136,
+      "per_class": {
+        "Accepted": {
+          "precision": 0.2892,
+          "recall": 0.0113,
+          "f1": 0.0218,
+          "support": 2122
+        },
+        "Other": {
+          "precision": 0.4145,
+          "recall": 0.091,
+          "f1": 0.1493,
+          "support": 692
+        },
+        "Rejected": {
+          "precision": 0.4606,
+          "recall": 0.962,
+          "f1": 0.6229,
+          "support": 2369
+        }
+      },
+      "confusion_matrix_raw": [
+        [
+          24,
+          40,
+          2058
+        ],
+        [
+          18,
+          63,
+          611
+        ],
+        [
+          41,
+          49,
+          2279
+        ]
+      ],
+      "confusion_matrix_normalized": [
+        [
+          0.0113,
+          0.0189,
+          0.9698
+        ],
+        [
+          0.026,
+          0.091,
+          0.8829
+        ],
+        [
+          0.0173,
+          0.0207,
+          0.962
+        ]
+      ],
+      "log_loss": 0.9594,
+      "mean_ovr_brier": 0.1975,
+      "ece_10_bins": 0.0083,
+      "calibration_bins": [
+        {
+          "bin_low": 0.0,
+          "bin_high": 0.1,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.1,
+          "bin_high": 0.2,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.2,
+          "bin_high": 0.3,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.3,
+          "bin_high": 0.4,
+          "count": 103,
+          "avg_conf": 0.3815,
+          "accuracy": 0.2233
+        },
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 4934,
+          "avg_conf": 0.4601,
+          "accuracy": 0.456
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6,
+          "count": 106,
+          "avg_conf": 0.5272,
+          "accuracy": 0.5566
+        },
+        {
+          "bin_low": 0.6,
+          "bin_high": 0.7,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.7,
+          "bin_high": 0.8,
+          "count": 40,
+          "avg_conf": 0.7677,
+          "accuracy": 0.85
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        }
+      ],
+      "roc_auc_ovr_macro": 0.5927,
+      "roc_auc_ovr_weighted": 0.5633
+    },
+    "test_metrics_majority_baseline": {
+      "n_samples": 5183,
+      "classes": [
+        "Accepted",
+        "Other",
+        "Rejected"
+      ],
+      "accuracy": 0.4571,
+      "macro_precision": 0.1524,
+      "macro_recall": 0.3333,
+      "macro_f1": 0.2091,
+      "weighted_f1": 0.2868,
+      "per_class": {
+        "Accepted": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 2122
+        },
+        "Other": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "support": 692
+        },
+        "Rejected": {
+          "precision": 0.4571,
+          "recall": 1.0,
+          "f1": 0.6274,
+          "support": 2369
+        }
+      },
+      "confusion_matrix_raw": [
+        [
+          0,
+          0,
+          2122
+        ],
+        [
+          0,
+          0,
+          692
+        ],
+        [
+          0,
+          0,
+          2369
+        ]
+      ],
+      "confusion_matrix_normalized": [
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "log_loss": 19.5691,
+      "mean_ovr_brier": 0.362,
+      "ece_10_bins": 0.5429,
+      "calibration_bins": [
+        {
+          "bin_low": 0.0,
+          "bin_high": 0.1,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.1,
+          "bin_high": 0.2,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.2,
+          "bin_high": 0.3,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.3,
+          "bin_high": 0.4,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.4,
+          "bin_high": 0.5,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.5,
+          "bin_high": 0.6,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.6,
+          "bin_high": 0.7,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.7,
+          "bin_high": 0.8,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.8,
+          "bin_high": 0.9,
+          "count": 0,
+          "avg_conf": 0.0,
+          "accuracy": 0.0
+        },
+        {
+          "bin_low": 0.9,
+          "bin_high": 1.0,
+          "count": 5183,
+          "avg_conf": 1.0,
+          "accuracy": 0.4571
+        }
+      ],
+      "roc_auc_ovr_macro": 0.5,
+      "roc_auc_ovr_weighted": 0.5
+    },
+    "temporal_audit": {
+      "cutoff_year": 2005,
+      "train_pre_cutoff_rows": 11862,
+      "eval_post_cutoff_rows": 3390,
+      "pre_cutoff_label_dist": {
+        "Rejected": 0.4748,
+        "Accepted": 0.3973,
+        "Other": 0.1279
+      },
+      "post_cutoff_label_dist": {
+        "Accepted": 0.4478,
+        "Rejected": 0.4407,
+        "Other": 0.1115
+      },
+      "post_cutoff_metrics": {
+        "n_samples": 3390,
+        "classes": [
+          "Accepted",
+          "Other",
+          "Rejected"
+        ],
+        "accuracy": 0.4448,
+        "macro_precision": 0.2942,
+        "macro_recall": 0.3733,
+        "macro_f1": 0.2773,
+        "weighted_f1": 0.2938,
+        "per_class": {
+          "Accepted": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 1518
+          },
+          "Other": {
+            "precision": 0.4375,
+            "recall": 0.1481,
+            "f1": 0.2213,
+            "support": 378
+          },
+          "Rejected": {
+            "precision": 0.4451,
+            "recall": 0.9719,
+            "f1": 0.6106,
+            "support": 1494
+          }
+        },
+        "confusion_matrix_raw": [
+          [
+            0,
+            30,
+            1488
+          ],
+          [
+            0,
+            56,
+            322
+          ],
+          [
+            0,
+            42,
+            1452
+          ]
+        ],
+        "confusion_matrix_normalized": [
+          [
+            0.0,
+            0.0198,
+            0.9802
+          ],
+          [
+            0.0,
+            0.1481,
+            0.8519
+          ],
+          [
+            0.0,
+            0.0281,
+            0.9719
+          ]
+        ],
+        "log_loss": 0.9527,
+        "mean_ovr_brier": 0.1964,
+        "ece_10_bins": 0.0272,
+        "calibration_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "count": 138,
+            "avg_conf": 0.3833,
+            "accuracy": 0.3623
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 1719,
+            "avg_conf": 0.4234,
+            "accuracy": 0.4171
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "count": 1495,
+            "avg_conf": 0.5199,
+            "accuracy": 0.4736
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "count": 38,
+            "avg_conf": 0.6226,
+            "accuracy": 0.8684
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          }
+        ],
+        "roc_auc_ovr_macro": 0.5775,
+        "roc_auc_ovr_weighted": 0.549
+      }
+    },
+    "phase3c_v1_comparison": {
+      "model_version": "phase3c-rich_logreg_c05-20261203",
+      "selected_model": "rich_logreg_c05",
+      "modeled_rows": 43508,
+      "features_used": [
+        "case_info_clean",
+        "case_category_clean",
+        "case_type_clean"
+      ],
+      "test_accuracy": 0.5706,
+      "test_macro_f1": 0.5665,
+      "test_log_loss": 0.8572,
+      "test_roc_auc_ovr_macro": 0.7264,
+      "test_ece_10_bins": 0.0138,
+      "why_deprecated": "Phase 3C v1 used truncated judgment text `case_info` (which leaked operative verdict clauses such as 'is allowed' and 'disposed of accordingly' in shorter judgments) and encoded missing `case_type == unknown` (565/565 labeled Other) as an artificial +2.675 target shortcut."
+    }
+  },
+  "feature_schema": {
+    "schema_version": "3c2.2.0",
+    "approved_input_columns": [
+      "case_category",
+      "case_type"
+    ],
+    "preprocessed_feature_columns": [
+      "case_category_clean",
+      "case_type_clean"
+    ],
+    "allowed_case_categories": [
+      "civil",
+      "criminal"
+    ],
+    "allowed_case_types": [
+      "appeal",
+      "contempt petition",
+      "election petition",
+      "review petition",
+      "special leave petition",
+      "transfer petition",
+      "writ petition"
+    ],
+    "min_case_type_support": 15,
+    "missing_or_unseen_handling": {
+      "sentinel_token": "__UNSEEN_OR_MISSING__",
+      "encoding_strategy": "OneHotEncoder(handle_unknown='ignore') -> all-zero vector",
+      "shortcut_prevention": "No 'unknown' category token is fitted; training rows with missing `case_type` (100% Other artifact) or missing `case_category` are excluded from supervised fitting."
+    },
+    "excluded_columns": {
+      "Unnamed: 0": "Row index",
+      "name": "Document filename identifier (used only for deduplication)",
+      "judgement": "Direct post-judgment court decision text",
+      "proof_sentence": "Post-judgment supporting verdict sentence",
+      "tokens": "Post-judgment token count",
+      "sentences": "Post-judgment sentence count",
+      "case_info": "Excluded in v2 because it is a 5000-char truncated judgment document lacking separable pre-judgment fact/pleading sections and leaking operative dispositions in shorter orders."
+    },
+    "feature_audit_matrix": [
+      {
+        "column": "case_category",
+        "meaning": "Civil vs Criminal jurisdiction",
+        "available_pre_judgment": true,
+        "missingness_strategy": "Excluded during supervised training; mapped neutrally to all-zeros at inference",
+        "leakage_risk": "Low after isolating parser-missing rows",
+        "decision": "INCLUDE"
+      },
+      {
+        "column": "case_type",
+        "meaning": "Procedural filing petition/appeal category",
+        "available_pre_judgment": true,
+        "missingness_strategy": "Excluded 622 NaN rows (100% Other artifact); >=15 support filter; all-zero fallback",
+        "leakage_risk": "Low after removing `unknown` shortcut; reflects filing-stage posture",
+        "decision": "INCLUDE"
+      },
+      {
+        "column": "case_info",
+        "meaning": "First <=5000 chars of Indian Kanoon judgment document",
+        "available_pre_judgment": false,
+        "missingness_strategy": "N/A",
+        "leakage_risk": "HIGH (direct operative verdict phrases & judge sign-offs in <5000-char orders)",
+        "decision": "EXCLUDE"
+      },
+      {
+        "column": "judgement / proof_sentence / tokens / sentences",
+        "meaning": "Post-judgment text and lengths",
+        "available_pre_judgment": false,
+        "missingness_strategy": "N/A",
+        "leakage_risk": "CRITICAL (direct target & outcome length leakage)",
+        "decision": "EXCLUDE"
+      }
+    ]
+  },
+  "validation_comparison": [
+    {
+      "name": "v2_dummy_majority",
+      "description": "Majority-class baseline (DummyClassifier most_frequent)",
+      "fit_seconds": 0.02,
+      "train_accuracy": 0.4569,
+      "train_macro_f1": 0.2091,
+      "val": {
+        "n_samples": 5183,
+        "classes": [
+          "Accepted",
+          "Other",
+          "Rejected"
+        ],
+        "accuracy": 0.4569,
+        "macro_precision": 0.1523,
+        "macro_recall": 0.3333,
+        "macro_f1": 0.2091,
+        "weighted_f1": 0.2866,
+        "per_class": {
+          "Accepted": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2122
+          },
+          "Other": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 693
+          },
+          "Rejected": {
+            "precision": 0.4569,
+            "recall": 1.0,
+            "f1": 0.6272,
+            "support": 2368
+          }
+        },
+        "confusion_matrix_raw": [
+          [
+            0,
+            0,
+            2122
+          ],
+          [
+            0,
+            0,
+            693
+          ],
+          [
+            0,
+            0,
+            2368
+          ]
+        ],
+        "confusion_matrix_normalized": [
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "log_loss": 19.5761,
+        "mean_ovr_brier": 0.3621,
+        "ece_10_bins": 0.5431,
+        "calibration_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 5183,
+            "avg_conf": 1.0,
+            "accuracy": 0.4569
+          }
+        ],
+        "roc_auc_ovr_macro": 0.5,
+        "roc_auc_ovr_weighted": 0.5
+      }
+    },
+    {
+      "name": "v2_dummy_prior",
+      "description": "Class-prior baseline (DummyClassifier prior)",
+      "fit_seconds": 0.02,
+      "train_accuracy": 0.4569,
+      "train_macro_f1": 0.2091,
+      "val": {
+        "n_samples": 5183,
+        "classes": [
+          "Accepted",
+          "Other",
+          "Rejected"
+        ],
+        "accuracy": 0.4569,
+        "macro_precision": 0.1523,
+        "macro_recall": 0.3333,
+        "macro_f1": 0.2091,
+        "weighted_f1": 0.2866,
+        "per_class": {
+          "Accepted": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2122
+          },
+          "Other": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 693
+          },
+          "Rejected": {
+            "precision": 0.4569,
+            "recall": 1.0,
+            "f1": 0.6272,
+            "support": 2368
+          }
+        },
+        "confusion_matrix_raw": [
+          [
+            0,
+            0,
+            2122
+          ],
+          [
+            0,
+            0,
+            693
+          ],
+          [
+            0,
+            0,
+            2368
+          ]
+        ],
+        "confusion_matrix_normalized": [
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "log_loss": 0.9925,
+        "mean_ovr_brier": 0.2019,
+        "ece_10_bins": 0.0,
+        "calibration_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 5183,
+            "avg_conf": 0.4569,
+            "accuracy": 0.4569
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          }
+        ],
+        "roc_auc_ovr_macro": 0.5,
+        "roc_auc_ovr_weighted": 0.5
+      }
+    },
+    {
+      "name": "v2_logreg_c01",
+      "description": "Structured OHE(cat, type) + LogisticRegression(C=0.1)",
+      "fit_seconds": 0.09,
+      "train_accuracy": 0.4623,
+      "train_macro_f1": 0.2451,
+      "val": {
+        "n_samples": 5183,
+        "classes": [
+          "Accepted",
+          "Other",
+          "Rejected"
+        ],
+        "accuracy": 0.4588,
+        "macro_precision": 0.4798,
+        "macro_recall": 0.3436,
+        "macro_f1": 0.2383,
+        "weighted_f1": 0.3036,
+        "per_class": {
+          "Accepted": {
+            "precision": 0.371,
+            "recall": 0.0108,
+            "f1": 0.0211,
+            "support": 2122
+          },
+          "Other": {
+            "precision": 0.6098,
+            "recall": 0.0361,
+            "f1": 0.0681,
+            "support": 693
+          },
+          "Rejected": {
+            "precision": 0.4587,
+            "recall": 0.984,
+            "f1": 0.6257,
+            "support": 2368
+          }
+        },
+        "confusion_matrix_raw": [
+          [
+            23,
+            7,
+            2092
+          ],
+          [
+            10,
+            25,
+            658
+          ],
+          [
+            29,
+            9,
+            2330
+          ]
+        ],
+        "confusion_matrix_normalized": [
+          [
+            0.0108,
+            0.0033,
+            0.9859
+          ],
+          [
+            0.0144,
+            0.0361,
+            0.9495
+          ],
+          [
+            0.0122,
+            0.0038,
+            0.984
+          ]
+        ],
+        "log_loss": 0.9605,
+        "mean_ovr_brier": 0.1978,
+        "ece_10_bins": 0.0133,
+        "calibration_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "count": 244,
+            "avg_conf": 0.3832,
+            "accuracy": 0.3361
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 3984,
+            "avg_conf": 0.4557,
+            "accuracy": 0.4621
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "count": 921,
+            "avg_conf": 0.5016,
+            "accuracy": 0.4701
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "count": 34,
+            "avg_conf": 0.7445,
+            "accuracy": 0.6471
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          }
+        ],
+        "roc_auc_ovr_macro": 0.5937,
+        "roc_auc_ovr_weighted": 0.5638
+      }
+    },
+    {
+      "name": "v2_logreg_c10",
+      "description": "Structured OHE(cat, type) + LogisticRegression(C=1.0)",
+      "fit_seconds": 0.11,
+      "train_accuracy": 0.4623,
+      "train_macro_f1": 0.2451,
+      "val": {
+        "n_samples": 5183,
+        "classes": [
+          "Accepted",
+          "Other",
+          "Rejected"
+        ],
+        "accuracy": 0.4588,
+        "macro_precision": 0.4798,
+        "macro_recall": 0.3436,
+        "macro_f1": 0.2383,
+        "weighted_f1": 0.3036,
+        "per_class": {
+          "Accepted": {
+            "precision": 0.371,
+            "recall": 0.0108,
+            "f1": 0.0211,
+            "support": 2122
+          },
+          "Other": {
+            "precision": 0.6098,
+            "recall": 0.0361,
+            "f1": 0.0681,
+            "support": 693
+          },
+          "Rejected": {
+            "precision": 0.4587,
+            "recall": 0.984,
+            "f1": 0.6257,
+            "support": 2368
+          }
+        },
+        "confusion_matrix_raw": [
+          [
+            23,
+            7,
+            2092
+          ],
+          [
+            10,
+            25,
+            658
+          ],
+          [
+            29,
+            9,
+            2330
+          ]
+        ],
+        "confusion_matrix_normalized": [
+          [
+            0.0108,
+            0.0033,
+            0.9859
+          ],
+          [
+            0.0144,
+            0.0361,
+            0.9495
+          ],
+          [
+            0.0122,
+            0.0038,
+            0.984
+          ]
+        ],
+        "log_loss": 0.9609,
+        "mean_ovr_brier": 0.1979,
+        "ece_10_bins": 0.0137,
+        "calibration_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "count": 237,
+            "avg_conf": 0.3816,
+            "accuracy": 0.3333
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 3991,
+            "avg_conf": 0.456,
+            "accuracy": 0.462
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "count": 921,
+            "avg_conf": 0.5022,
+            "accuracy": 0.4701
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 34,
+            "avg_conf": 0.8247,
+            "accuracy": 0.6471
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          }
+        ],
+        "roc_auc_ovr_macro": 0.5937,
+        "roc_auc_ovr_weighted": 0.5637
+      }
+    },
+    {
+      "name": "v2_logreg_balanced",
+      "description": "Structured OHE(cat, type) + LogisticRegression(C=1.0, class_weight='balanced')",
+      "fit_seconds": 0.1,
+      "train_accuracy": 0.3387,
+      "train_macro_f1": 0.3334,
+      "val": {
+        "n_samples": 5183,
+        "classes": [
+          "Accepted",
+          "Other",
+          "Rejected"
+        ],
+        "accuracy": 0.3299,
+        "macro_precision": 0.3714,
+        "macro_recall": 0.4363,
+        "macro_f1": 0.3245,
+        "weighted_f1": 0.3191,
+        "per_class": {
+          "Accepted": {
+            "precision": 0.4405,
+            "recall": 0.3713,
+            "f1": 0.403,
+            "support": 2122
+          },
+          "Other": {
+            "precision": 0.2094,
+            "recall": 0.7749,
+            "f1": 0.3297,
+            "support": 693
+          },
+          "Rejected": {
+            "precision": 0.4644,
+            "recall": 0.1626,
+            "f1": 0.2409,
+            "support": 2368
+          }
+        },
+        "confusion_matrix_raw": [
+          [
+            788,
+            948,
+            386
+          ],
+          [
+            98,
+            537,
+            58
+          ],
+          [
+            903,
+            1080,
+            385
+          ]
+        ],
+        "confusion_matrix_normalized": [
+          [
+            0.3713,
+            0.4467,
+            0.1819
+          ],
+          [
+            0.1414,
+            0.7749,
+            0.0837
+          ],
+          [
+            0.3813,
+            0.4561,
+            0.1626
+          ]
+        ],
+        "log_loss": 1.0534,
+        "mean_ovr_brier": 0.2156,
+        "ece_10_bins": 0.1074,
+        "calibration_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "count": 383,
+            "avg_conf": 0.358,
+            "accuracy": 0.141
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 4531,
+            "avg_conf": 0.4336,
+            "accuracy": 0.3427
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "count": 127,
+            "avg_conf": 0.5125,
+            "accuracy": 0.315
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "count": 108,
+            "avg_conf": 0.6299,
+            "accuracy": 0.3796
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 34,
+            "avg_conf": 0.9397,
+            "accuracy": 0.6471
+          }
+        ],
+        "roc_auc_ovr_macro": 0.5949,
+        "roc_auc_ovr_weighted": 0.5657
+      }
+    },
+    {
+      "name": "v2_linearsvc_cal_c05",
+      "description": "Structured OHE(cat, type) + Calibrated LinearSVC(C=0.5, cv=5)",
+      "fit_seconds": 0.35,
+      "train_accuracy": 0.4619,
+      "train_macro_f1": 0.2689,
+      "val": {
+        "n_samples": 5183,
+        "classes": [
+          "Accepted",
+          "Other",
+          "Rejected"
+        ],
+        "accuracy": 0.4598,
+        "macro_precision": 0.4253,
+        "macro_recall": 0.3573,
+        "macro_f1": 0.2657,
+        "weighted_f1": 0.3145,
+        "per_class": {
+          "Accepted": {
+            "precision": 0.371,
+            "recall": 0.0108,
+            "f1": 0.0211,
+            "support": 2122
+          },
+          "Other": {
+            "precision": 0.4437,
+            "recall": 0.0909,
+            "f1": 0.1509,
+            "support": 693
+          },
+          "Rejected": {
+            "precision": 0.4613,
+            "recall": 0.97,
+            "f1": 0.6253,
+            "support": 2368
+          }
+        },
+        "confusion_matrix_raw": [
+          [
+            23,
+            37,
+            2062
+          ],
+          [
+            10,
+            63,
+            620
+          ],
+          [
+            29,
+            42,
+            2297
+          ]
+        ],
+        "confusion_matrix_normalized": [
+          [
+            0.0108,
+            0.0174,
+            0.9717
+          ],
+          [
+            0.0144,
+            0.0909,
+            0.8947
+          ],
+          [
+            0.0122,
+            0.0177,
+            0.97
+          ]
+        ],
+        "log_loss": 0.9609,
+        "mean_ovr_brier": 0.1979,
+        "ece_10_bins": 0.0039,
+        "calibration_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "count": 101,
+            "avg_conf": 0.3815,
+            "accuracy": 0.3762
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 4950,
+            "avg_conf": 0.462,
+            "accuracy": 0.459
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "count": 98,
+            "avg_conf": 0.5271,
+            "accuracy": 0.5204
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "count": 34,
+            "avg_conf": 0.7675,
+            "accuracy": 0.6471
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          }
+        ],
+        "roc_auc_ovr_macro": 0.5935,
+        "roc_auc_ovr_weighted": 0.5636
+      }
+    },
+    {
+      "name": "v2_hist_gbdt",
+      "description": "Structured OHE(cat, type) + HistGradientBoostingClassifier",
+      "fit_seconds": 1.83,
+      "train_accuracy": 0.465,
+      "train_macro_f1": 0.2782,
+      "val": {
+        "n_samples": 5183,
+        "classes": [
+          "Accepted",
+          "Other",
+          "Rejected"
+        ],
+        "accuracy": 0.4588,
+        "macro_precision": 0.4139,
+        "macro_recall": 0.3558,
+        "macro_f1": 0.2627,
+        "weighted_f1": 0.3129,
+        "per_class": {
+          "Accepted": {
+            "precision": 0.3962,
+            "recall": 0.0099,
+            "f1": 0.0193,
+            "support": 2122
+          },
+          "Other": {
+            "precision": 0.3836,
+            "recall": 0.088,
+            "f1": 0.1432,
+            "support": 693
+          },
+          "Rejected": {
+            "precision": 0.4619,
+            "recall": 0.9696,
+            "f1": 0.6257,
+            "support": 2368
+          }
+        },
+        "confusion_matrix_raw": [
+          [
+            21,
+            49,
+            2052
+          ],
+          [
+            9,
+            61,
+            623
+          ],
+          [
+            23,
+            49,
+            2296
+          ]
+        ],
+        "confusion_matrix_normalized": [
+          [
+            0.0099,
+            0.0231,
+            0.967
+          ],
+          [
+            0.013,
+            0.088,
+            0.899
+          ],
+          [
+            0.0097,
+            0.0207,
+            0.9696
+          ]
+        ],
+        "log_loss": 0.9614,
+        "mean_ovr_brier": 0.1979,
+        "ece_10_bins": 0.0119,
+        "calibration_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "count": 101,
+            "avg_conf": 0.3601,
+            "accuracy": 0.3267
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 4121,
+            "avg_conf": 0.4547,
+            "accuracy": 0.4579
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "count": 927,
+            "avg_conf": 0.5123,
+            "accuracy": 0.4703
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "count": 6,
+            "avg_conf": 0.7472,
+            "accuracy": 0.6667
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 28,
+            "avg_conf": 0.8479,
+            "accuracy": 0.6429
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          }
+        ],
+        "roc_auc_ovr_macro": 0.5924,
+        "roc_auc_ovr_weighted": 0.564
+      }
+    },
+    {
+      "name": "v2_random_forest",
+      "description": "Structured OHE(cat, type) + RandomForestClassifier(n_estimators=200, max_depth=8)",
+      "fit_seconds": 0.44,
+      "train_accuracy": 0.4651,
+      "train_macro_f1": 0.2792,
+      "val": {
+        "n_samples": 5183,
+        "classes": [
+          "Accepted",
+          "Other",
+          "Rejected"
+        ],
+        "accuracy": 0.458,
+        "macro_precision": 0.4054,
+        "macro_recall": 0.3553,
+        "macro_f1": 0.263,
+        "weighted_f1": 0.3132,
+        "per_class": {
+          "Accepted": {
+            "precision": 0.371,
+            "recall": 0.0108,
+            "f1": 0.0211,
+            "support": 2122
+          },
+          "Other": {
+            "precision": 0.3836,
+            "recall": 0.088,
+            "f1": 0.1432,
+            "support": 693
+          },
+          "Rejected": {
+            "precision": 0.4615,
+            "recall": 0.9671,
+            "f1": 0.6248,
+            "support": 2368
+          }
+        },
+        "confusion_matrix_raw": [
+          [
+            23,
+            49,
+            2050
+          ],
+          [
+            10,
+            61,
+            622
+          ],
+          [
+            29,
+            49,
+            2290
+          ]
+        ],
+        "confusion_matrix_normalized": [
+          [
+            0.0108,
+            0.0231,
+            0.9661
+          ],
+          [
+            0.0144,
+            0.088,
+            0.8975
+          ],
+          [
+            0.0122,
+            0.0207,
+            0.9671
+          ]
+        ],
+        "log_loss": 0.9614,
+        "mean_ovr_brier": 0.1979,
+        "ece_10_bins": 0.0169,
+        "calibration_bins": [
+          {
+            "bin_low": 0.0,
+            "bin_high": 0.1,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.1,
+            "bin_high": 0.2,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.2,
+            "bin_high": 0.3,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.3,
+            "bin_high": 0.4,
+            "count": 228,
+            "avg_conf": 0.3772,
+            "accuracy": 0.3158
+          },
+          {
+            "bin_low": 0.4,
+            "bin_high": 0.5,
+            "count": 3995,
+            "avg_conf": 0.456,
+            "accuracy": 0.4623
+          },
+          {
+            "bin_low": 0.5,
+            "bin_high": 0.6,
+            "count": 926,
+            "avg_conf": 0.5131,
+            "accuracy": 0.4676
+          },
+          {
+            "bin_low": 0.6,
+            "bin_high": 0.7,
+            "count": 6,
+            "avg_conf": 0.6867,
+            "accuracy": 0.6667
+          },
+          {
+            "bin_low": 0.7,
+            "bin_high": 0.8,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          },
+          {
+            "bin_low": 0.8,
+            "bin_high": 0.9,
+            "count": 28,
+            "avg_conf": 0.862,
+            "accuracy": 0.6429
+          },
+          {
+            "bin_low": 0.9,
+            "bin_high": 1.0,
+            "count": 0,
+            "avg_conf": 0.0,
+            "accuracy": 0.0
+          }
+        ],
+        "roc_auc_ovr_macro": 0.5915,
+        "roc_auc_ovr_weighted": 0.563
+      }
+    }
+  ],
+  "test_slice_analysis": {
+    "case_category": [
+      {
+        "slice": "civil",
+        "support": 4129,
+        "accuracy": 0.4565,
+        "macro_f1": 0.2636
+      },
+      {
+        "slice": "criminal",
+        "support": 1054,
+        "accuracy": 0.4564,
+        "macro_f1": 0.2693
+      }
+    ],
+    "case_type": [
+      {
+        "slice": "appeal",
+        "support": 2484,
+        "accuracy": 0.5072,
+        "macro_f1": 0.2244
+      },
+      {
+        "slice": "writ petition",
+        "support": 1927,
+        "accuracy": 0.4058,
+        "macro_f1": 0.1924
+      },
+      {
+        "slice": "special leave petition",
+        "support": 424,
+        "accuracy": 0.4127,
+        "macro_f1": 0.1948
+      },
+      {
+        "slice": "contempt petition",
+        "support": 112,
+        "accuracy": 0.2589,
+        "macro_f1": 0.1371
+      },
+      {
+        "slice": "election petition",
+        "support": 106,
+        "accuracy": 0.5566,
+        "macro_f1": 0.2384
+      },
+      {
+        "slice": "review petition",
+        "support": 83,
+        "accuracy": 0.2892,
+        "macro_f1": 0.1495
+      },
+      {
+        "slice": "transfer petition",
+        "support": 40,
+        "accuracy": 0.85,
+        "macro_f1": 0.3063
+      },
+      {
+        "slice": "transferred case",
+        "support": 3,
+        "accuracy": 0.6667,
+        "macro_f1": 0.4
+      }
+    ]
+  }
+}

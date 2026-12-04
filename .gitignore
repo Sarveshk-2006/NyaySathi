@@ -39,5 +39,27 @@ api/.env.*
 __pycache__
 *.pyc
 
+# Vercel local link & build output
+.vercel
+
 # SQLite database
 backend/uploaded_docs.db
+
+.vercel
+.env*
+!.env.example
+!backend/.env.example
+!api/.env.example
+!backend/retrieval_service/.env.staging.example
+
+# Large generated Phase 3D retrieval binary indexes
+backend/ml/case_retrieval/artifacts/*.sqlite
+backend/ml/case_retrieval/artifacts/*.npz
+backend/ml/case_retrieval/artifacts/*.npy
+backend/ml/case_retrieval/artifacts/*.joblib
+backend/ml/case_retrieval/artifacts/v2/*.sqlite
+backend/ml/case_retrieval/artifacts/v2/*.npz
+backend/ml/case_retrieval/artifacts/v2/*.npy
+backend/ml/case_retrieval/artifacts/v2/*.joblib
+backend/ml/outcome_prediction/artifacts/*.joblib
+backend/ml/outcome_prediction/artifacts/v2/*.joblib

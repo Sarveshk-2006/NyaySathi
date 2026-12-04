@@ -12,6 +12,18 @@ const normalizeBaseUrl = (url: string): string => {
   return url.replace(/\/+$/, '');
 };
 
+const parseBooleanFlag = (raw: string): boolean => raw.toLowerCase() === 'true';
+
+const isValidHttpUrl = (raw: string): boolean => {
+  if (!raw) return false;
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
 const REQUIRED_FIREBASE_KEYS = [
   'VITE_FIREBASE_API_KEY',
   'VITE_FIREBASE_AUTH_DOMAIN',
@@ -30,11 +42,16 @@ if (missingFirebaseVars.length > 0) {
   );
 }
 
+const historicalRetrievalUrl = normalizeBaseUrl(readEnv('VITE_HISTORICAL_RETRIEVAL_API_URL'));
+const historicalSearchFlag = parseBooleanFlag(readEnv('VITE_ENABLE_HISTORICAL_SEARCH'));
+
 export const env = {
   mode: import.meta.env.MODE,
   isDev: import.meta.env.DEV,
   isProd: import.meta.env.PROD,
   apiBaseUrl: normalizeBaseUrl(readEnv('VITE_API_BASE_URL')),
+  historicalRetrievalUrl,
+  historicalSearchEnabled: historicalSearchFlag && isValidHttpUrl(historicalRetrievalUrl),
   firebaseConfigured: missingFirebaseVars.length === 0,
   missingFirebaseVars,
   firebase: {
@@ -56,4 +73,3 @@ export const apiUrl = (path: string): string => {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   return env.apiBaseUrl ? `${env.apiBaseUrl}${normalizedPath}` : normalizedPath;
 };
-

@@ -1,21 +1,26 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase'; // Import auth from your firebase.ts file
 import { Loader2 } from 'lucide-react';
+import { AccountRole, normalizeAccountRole, resolveAccountRole } from '../utils/authRole';
+
+export type { AccountRole };
 
 // Define the shape of your context
 interface AuthContextType {
   currentUser: User | null;
   loading: boolean;
-  userRole: 'citizen' | 'court' | null;
+  userRole: AccountRole | null;
+  setPendingRole: (role: AccountRole | null) => void;
 }
 
 // Create the context
 const AuthContext = createContext<AuthContextType>({ 
   currentUser: null, 
   loading: true,
-  userRole: null
+  userRole: null,
+  setPendingRole: () => {},
 });
 
 // Create a custom hook to easily use the context
@@ -27,44 +32,57 @@ export const useAuth = () => {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [userRole, setUserRole] = useState<'citizen' | 'court' | null>(null);
+  const [userRole, setUserRole] = useState<AccountRole | null>(null);
+  const pendingRoleRef = useRef<AccountRole | null>(null);
+
+  const setPendingRole = useCallback((role: AccountRole | null) => {
+    pendingRoleRef.current = role;
+  }, []);
 
   useEffect(() => {
     // This is the magic! Firebase checks the user's login state
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       console.log("Auth state changed, user:", user ? user.email : 'null');
-      setCurrentUser(user);
 
       if (!user) {
+        pendingRoleRef.current = null;
         setUserRole(null);
+        setCurrentUser(null);
         setLoading(false);
         return;
       }
 
+      const requestedRole = pendingRoleRef.current;
+      pendingRoleRef.current = null;
+      let resolvedRole: AccountRole = normalizeAccountRole(requestedRole);
+
       try {
         const profileRef = doc(db, 'users', user.uid);
         const profileSnap = await getDoc(profileRef);
+        const exists = profileSnap.exists();
 
-        if (!profileSnap.exists()) {
-          const defaultRole: 'citizen' = 'citizen';
+        resolvedRole = resolveAccountRole({
+          profileExists: exists,
+          existingRole: exists ? profileSnap.data()?.role : undefined,
+          requestedRole,
+        });
+
+        if (!exists) {
           await setDoc(profileRef, {
             uid: user.uid,
             email: user.email || '',
-            role: defaultRole,
+            role: resolvedRole,
             createdAt: serverTimestamp(),
             lastLogin: serverTimestamp()
           });
-          setUserRole(defaultRole);
         } else {
-          const data = profileSnap.data();
-          const role = data?.role === 'court' ? 'court' : 'citizen';
-          setUserRole(role);
           await setDoc(profileRef, { lastLogin: serverTimestamp() }, { merge: true });
         }
       } catch (error) {
         console.error('Failed to load user profile:', error);
-        setUserRole('citizen');
       } finally {
+        setUserRole(resolvedRole);
+        setCurrentUser(user);
         setLoading(false);
       }
     });
@@ -86,7 +104,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const value = {
     currentUser,
     loading,
-    userRole
+    userRole,
+    setPendingRole
   };
 
   return (

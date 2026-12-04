@@ -31,7 +31,7 @@ const config = {
     models:
       geminiModels.length > 0
         ? geminiModels
-        : ['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro'],
+        : ['gemini-2.5-flash-lite', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3-flash-preview'],
   },
   advocatesPdfUrl:
     process.env.ADVOCATES_PDF_URL ||

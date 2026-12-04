@@ -1,0 +1,26 @@
+# Exclude large ML retrieval indexes, local DBs, build outputs, and standalone Python service from Vercel uploads
+backend/ml/case_retrieval/artifacts/
+backend/ml/case_retrieval/artifacts/v2/
+backend/ml/outcome_prediction/
+backend/retrieval_service/
+backend/analytics/
+backend/uploaded_docs.db
+backend/__pycache__/
+**/__pycache__/
+*.pyc
+.venv/
+node_modules/
+dist/
+dist-ssr/
+.git/
+.vercel/
+.env
+.env.*
+!.env.example
+*.csv
+*.log
+*.sqlite
+*.npz
+*.npy
+*.joblib
+

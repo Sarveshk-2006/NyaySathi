@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { 
   FileText, BrainCircuit, Users, Gavel, MessageCircle, Trophy, Mic, 
   Search, Scale, BookUser, MessageSquare, Scroll, Landmark, ChevronRight,
-  ArrowRight, Upload, CheckCircle2, Users as UsersIcon, Megaphone
+  ArrowRight, Upload, CheckCircle2, Users as UsersIcon, Megaphone, BarChart3
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
@@ -48,6 +48,7 @@ export const HomePage = ({ onNavClick }: { onNavClick: (page: string) => void })
     { title: "Find Advocate", desc: "Connect with top lawyers.", icon: Users, action: 'find' },
     { title: "Community Forum", desc: "Discuss legal issues anonymously.", icon: MessageSquare, action: 'community' },
     { title: "Recent Verdicts", desc: "Stay updated with latest judgments.", icon: Scroll, action: 'verdicts' },
+    { title: "Judicial Insights", desc: "Explore validated sentencing & judgment data.", icon: BarChart3, action: 'analytics' },
   ];
 
   return (

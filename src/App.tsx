@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { 
   FileText, BrainCircuit, Users, Gavel, Loader2, MessageCircle,
   ChevronRight, Mic, Search, Scale, Landmark, Scroll,
-  Bookmark, History, Menu, FileSearch
+  Bookmark, History, Menu, FileSearch, BarChart3
 } from 'lucide-react';
 
 // Firebase & Auth
@@ -30,7 +30,8 @@ import {
   ConstitutionalRights,
   DocumentAnalyzer,
   CasePredictor,
-  CaseOutcomePredictor
+  CaseOutcomePredictor,
+  JudicialInsights
 } from './components/pages';
 
 // Court Portal Components
@@ -89,6 +90,8 @@ function App() {
         return <CaseLawDatabase />;
       case 'verdicts': 
         return <RecentVerdicts />;
+      case 'analytics':
+        return <JudicialInsights />;
       case 'history': 
         return <HistoryPage />;
       case 'bookmarks': 
@@ -223,6 +226,7 @@ function App() {
                       { label: "Penalties", page: "penalty", icon: Scale }, 
                       { label: "Find Advocate", page: "find", icon: Users }, 
                       { label: "Recent Verdicts", page: "verdicts", icon: Scroll }, 
+                      { label: "Judicial Insights", page: "analytics", icon: BarChart3 },
                       { label: "Community", page: "community", icon: Users }
                     ]} 
                   />

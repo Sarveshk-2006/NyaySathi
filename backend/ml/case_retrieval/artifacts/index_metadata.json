@@ -1,0 +1,58 @@
+{
+  "schema_version": "3d.1.0",
+  "built_at_utc": "2026-12-03T15:18:08.784226+00:00",
+  "dataset_sha256": "ae55529155856f2f5ba78f9f0041eddbdc8d1a489b12052f4f8c80a21501d1ec",
+  "corpus_stats": {
+    "dataset_path": "D:\\Nyay-Sathi\\case_files_total.csv",
+    "file_size_bytes": 879162942,
+    "raw_rows": 53446,
+    "missing_name_rows_removed": 1,
+    "duplicate_name_rows_removed": 8768,
+    "empty_text_rows_removed": 0,
+    "duplicate_fulltext_rows_removed": 933,
+    "final_indexed_docs": 43744,
+    "docs_with_explicit_title": 22160,
+    "docs_with_verified_court": 30289,
+    "docs_with_explicit_date": 22252,
+    "docs_with_citations": 14508,
+    "docs_with_verified_url": 0
+  },
+  "index_specs": {
+    "tfidf_shape": [
+      43744,
+      80000
+    ],
+    "tfidf_nnz": 67967159,
+    "bm25_shape": [
+      43744,
+      80000
+    ],
+    "provision_vocab_size": 8085,
+    "lsa_shape": [
+      43744,
+      128
+    ],
+    "lsa_explained_variance_ratio_sum": 0.1322
+  },
+  "build_timings_seconds": {
+    "load_and_dedup": 292.46,
+    "sqlite_write": 26.95,
+    "tfidf_fit_transform": 157.95,
+    "bm25_build": 108.9,
+    "provision_build": 0.39,
+    "lsa_svd_build": 58.26,
+    "total_seconds": 691.45
+  },
+  "artifact_sizes_bytes": {
+    "bm25_matrix.npz": 381065477,
+    "bm25_meta.json": 60,
+    "corpus.sqlite": 289288192,
+    "lsa_embeddings.npy": 11198592,
+    "lsa_svd.joblib": 38284583,
+    "provision_matrix.npz": 440101,
+    "provision_vectorizer.joblib": 109225,
+    "tfidf_matrix.npz": 391640820,
+    "tfidf_vectorizer.joblib": 976581
+  },
+  "total_index_bytes": 1113003631
+}

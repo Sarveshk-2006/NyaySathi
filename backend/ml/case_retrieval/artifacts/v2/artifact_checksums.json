@@ -1,0 +1,34 @@
+{
+  "schema_version": "3d.1.0",
+  "generated_at_utc": "2026-12-03T16:02:23.771473+00:00",
+  "files": {
+    "bm25_f16_matrix.npz": {
+      "size_bytes": 274717722,
+      "sha256": "42b8850119c00556a42eb44b36160e56625825983d069521c957c616ee87bdb3"
+    },
+    "bm25_meta.json": {
+      "size_bytes": 103,
+      "sha256": "948e4c5d755856c6804b8efb27d06835b7df16189aeebfabaaaf56e78ecadbd0"
+    },
+    "corpus.sqlite": {
+      "size_bytes": 290897920,
+      "sha256": "4b60f567405282c3ea1156360a9ff9f6c34c73d09a0d6c5ac8ebd2d83e2b799d"
+    },
+    "index_metadata.json": {
+      "size_bytes": 1621,
+      "sha256": "909b456ae5e8aabd6e8deeafa02c8314d07189ac8f456d79193e922733980499"
+    },
+    "provision_matrix.npz": {
+      "size_bytes": 440101,
+      "sha256": "4f5662afd5b1c24d5c411d86b26657a281f7ef42a1021573619aec98c60b1b7f"
+    },
+    "provision_vectorizer.joblib": {
+      "size_bytes": 109226,
+      "sha256": "7095310c226de80eafd4b8e543f175a85dc0eb97801c2dbe948c6a880fc631a5"
+    },
+    "tfidf_vectorizer.joblib": {
+      "size_bytes": 806875,
+      "sha256": "17115fcde8f0bbbd47bf4307ff6c5f28353450c0969da22fcdce26598fba3692"
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "schema_version": "3d.1.0",
+  "index_profile": "compact_bm25_f16_provision",
+  "built_at_utc": "2026-12-03T16:02:23.771473+00:00",
+  "dataset_sha256": "ae55529155856f2f5ba78f9f0041eddbdc8d1a489b12052f4f8c80a21501d1ec",
+  "corpus_stats": {
+    "dataset_path": "D:\\Nyay-Sathi\\case_files_total.csv",
+    "file_size_bytes": 879162942,
+    "raw_rows": 53446,
+    "missing_name_rows_removed": 1,
+    "duplicate_name_rows_removed": 8768,
+    "empty_text_rows_removed": 0,
+    "duplicate_fulltext_rows_removed": 933,
+    "final_indexed_docs": 43744,
+    "docs_with_explicit_title": 20508,
+    "docs_with_verified_court": 34216,
+    "court_provenance_counts": {
+      "Verified Supreme Court": 34216,
+      "Verified other court": 0,
+      "Court unclear": 7452,
+      "Insufficient source evidence": 2076
+    },
+    "docs_with_explicit_date": 22252,
+    "docs_with_citations": 14508,
+    "docs_with_verified_url": 0
+  },
+  "index_specs": {
+    "bm25_shape": [
+      43744,
+      80000
+    ],
+    "bm25_nnz": 67967159,
+    "bm25_dtype": "float16",
+    "provision_vocab_size": 8085
+  },
+  "build_timings_seconds": {
+    "load_and_dedup": 318.09,
+    "sqlite_write": 16.17,
+    "vocab_tf_transform": 141.22,
+    "bm25_build": 1.47,
+    "provision_build": 0.24,
+    "total_seconds": 487.1
+  },
+  "artifact_sizes_bytes": {
+    "bm25_f16_matrix.npz": 274717722,
+    "bm25_meta.json": 103,
+    "corpus.sqlite": 290897920,
+    "provision_matrix.npz": 440101,
+    "provision_vectorizer.joblib": 109226,
+    "tfidf_vectorizer.joblib": 806875
+  },
+  "total_index_bytes": 566971947
+}

@@ -1,0 +1,61 @@
+# Declarative Cloud Run service template (Phase 3G initial controlled testing target)
+# Replace <PROJECT_ID>, <REGION>, <IMAGE_URI>, and <FIREBASE_PROJECT_ID> before running `gcloud run services replace`.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: nyaysathi-historical-retrieval
+  labels:
+    cloud.googleapis.com/location: asia-south1
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "1"
+        run.googleapis.com/cpu-throttling: "true"
+        run.googleapis.com/startup-cpu-boost: "true"
+    spec:
+      containerConcurrency: 1
+      timeoutSeconds: 60
+      containers:
+        - image: <REGION>-docker.pkg.dev/<PROJECT_ID>/nyaysathi/historical-retrieval:v2
+          ports:
+            - name: http1
+              containerPort: 8000
+          env:
+            - name: RETRIEVAL_ARTIFACTS_DIR
+              value: /app/data/retrieval_v2
+            - name: RETRIEVAL_REQUIRE_AUTH
+              value: "true"
+            - name: RETRIEVAL_CHECK_REVOKED
+              value: "false"
+            - name: RETRIEVAL_JSON_LOGS
+              value: "true"
+            - name: RETRIEVAL_RATE_LIMIT_PER_MIN
+              value: "40"
+            - name: FIREBASE_PROJECT_ID
+              value: "<FIREBASE_PROJECT_ID>"
+            - name: RETRIEVAL_CORS_ORIGINS
+              value: "https://nyaysathi-seven.vercel.app"
+          resources:
+            limits:
+              cpu: "1"
+              memory: "2Gi"
+          startupProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 4
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 30
+            timeoutSeconds: 4
+            failureThreshold: 3
+

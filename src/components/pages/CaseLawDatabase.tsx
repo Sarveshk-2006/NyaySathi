@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Scroll, CalendarDays, Landmark, FileText, Gavel, Scale, Bookmark, BookUser, AlertCircle } from 'lucide-react';
+import { Search, Scroll, CalendarDays, Landmark, FileText, Gavel, Scale, Bookmark, BookUser, AlertCircle, FileSearch } from 'lucide-react';
 import { db } from '../../firebase';
 import { collection, query, onSnapshot, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '../../contexts/AuthContext';
@@ -8,12 +8,14 @@ import { Card } from '../shared';
 import { useCases } from '../../contexts/CasesContext';
 import casesDataSource from '../../data/cases.json';
 import { apiUrl } from '../../config/env';
+import { HistoricalJudgmentSearch } from './HistoricalJudgmentSearch';
 
 const casesData = casesDataSource || [];
 
 const CaseLawDatabase = () => {
   const { currentUser } = useAuth();
   const { cases: firestoreCases, loading: firestoreLoading, error: firestoreError } = useCases();
+  const [activeTab, setActiveTab] = useState<'curated' | 'historical'>('curated');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [sortBy, setSortBy] = useState('year');
@@ -107,8 +109,39 @@ const CaseLawDatabase = () => {
   });
 
   return (
-    <PageContainer title="Case Law Database" subtitle="Search landmark Indian court cases and their rulings.">
+    <PageContainer title="Case Law Database" subtitle="Search landmark Indian court cases, court portal rulings, and indexed Jud-IPL historical judgments.">
       <Card className="p-8">
+        <div className="flex flex-wrap gap-2 mb-6 border-b border-slate-200 pb-4">
+          <button
+            type="button"
+            onClick={() => setActiveTab('curated')}
+            className={`px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all ${
+              activeTab === 'curated'
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            <Scroll className="w-4 h-4" />
+            Landmark &amp; Court Portal Cases
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('historical')}
+            className={`px-4 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all ${
+              activeTab === 'historical'
+                ? 'bg-slate-900 text-white shadow-sm'
+                : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+            }`}
+          >
+            <FileSearch className="w-4 h-4" />
+            Historical Judgment Search (Jud-IPL)
+          </button>
+        </div>
+
+        {activeTab === 'historical' ? (
+          <HistoricalJudgmentSearch />
+        ) : (
+          <>
         {/* Real-time sync indicator */}
         {useFirestore && (
           <div className="mb-6 bg-blue-50 border border-blue-200 rounded-lg p-4 flex items-center justify-between">
@@ -208,6 +241,8 @@ const CaseLawDatabase = () => {
             )}
           </div>
         </div>
+          </>
+        )}
       </Card>
     </PageContainer>
   );

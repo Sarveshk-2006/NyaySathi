@@ -6,7 +6,7 @@
   "framework": "vite",
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|downloads/|logo\\.png|robots\\.txt).*)",
+      "source": "/((?!api/|assets/|data/|downloads/|logo\\.png|robots\\.txt).*)",
       "destination": "/index.html"
     }
   ]

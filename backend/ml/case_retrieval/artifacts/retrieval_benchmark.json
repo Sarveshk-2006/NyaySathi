@@ -1,0 +1,531 @@
+{
+  "num_queries": 12,
+  "top_k": 10,
+  "indexed_docs": 43744,
+  "mode_comparison": {
+    "hybrid": {
+      "mean_precision_at_5": 1.0,
+      "mean_precision_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "mean_provision_match_at_5": 0.8167,
+      "mean_category_match_at_5": 0.7833,
+      "mean_latency_ms": 345.97,
+      "p95_latency_ms": 251.99,
+      "per_query": [
+        {
+          "query_id": "q01_inheritance_property",
+          "returned": 10,
+          "latency_ms": 240.6,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Smt. Kasturi Devi vs. Deputy Director Of Consolidation Ors",
+          "top1_score": 0.920102
+        },
+        {
+          "query_id": "q02_ipc_302_conviction",
+          "returned": 10,
+          "latency_ms": 236.08,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (565378.txt)",
+          "top1_score": 0.896186
+        },
+        {
+          "query_id": "q03_bail_financial_fraud",
+          "returned": 10,
+          "latency_ms": 228.19,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (118322024.txt)",
+          "top1_score": 0.816295
+        },
+        {
+          "query_id": "q04_breach_of_contract",
+          "returned": 10,
+          "latency_ms": 221.95,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Fertilizer Corporation Of India Limited Sindri vs. Jagdish Prasad Kesharwani",
+          "top1_score": 0.902304
+        },
+        {
+          "query_id": "q05_section_138_cheque",
+          "returned": 10,
+          "latency_ms": 235.83,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (1570291.txt)",
+          "top1_score": 0.924528
+        },
+        {
+          "query_id": "q06_article_311_dismissal",
+          "returned": 10,
+          "latency_ms": 251.99,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Jaswant Singh vs. State Of Punjab And Ors",
+          "top1_score": 0.971685
+        },
+        {
+          "query_id": "q07_land_acquisition_comp",
+          "returned": 10,
+          "latency_ms": 223.23,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (1379170.txt)",
+          "top1_score": 0.943463
+        },
+        {
+          "query_id": "q08_anticipatory_bail_438",
+          "returned": 10,
+          "latency_ms": 241.17,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (169277.txt)",
+          "top1_score": 0.928388
+        },
+        {
+          "query_id": "q09_arbitration_award",
+          "returned": 10,
+          "latency_ms": 249.13,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (88200138.txt)",
+          "top1_score": 0.751653
+        },
+        {
+          "query_id": "q10_motor_accident_claim",
+          "returned": 10,
+          "latency_ms": 240.07,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appellate Jurisdiction Civil Appeal Number 8725 Of 2012 Ramchandra vs. Regional Manager United India Insurance Company Limited",
+          "top1_score": 0.935694
+        },
+        {
+          "query_id": "q11_ipc_302_filtered",
+          "returned": 10,
+          "latency_ms": 1546.15,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (1557318.txt)",
+          "top1_score": 0.983335
+        },
+        {
+          "query_id": "q12_ndps_conscious_possession",
+          "returned": 10,
+          "latency_ms": 237.2,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Lucknow vs. Md. Nawaz Khan",
+          "top1_score": 0.881411
+        }
+      ]
+    },
+    "bm25": {
+      "mean_precision_at_5": 1.0,
+      "mean_precision_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "mean_provision_match_at_5": 0.7833,
+      "mean_category_match_at_5": 0.8333,
+      "mean_latency_ms": 262.26,
+      "p95_latency_ms": 278.52,
+      "per_query": [
+        {
+          "query_id": "q01_inheritance_property",
+          "returned": 10,
+          "latency_ms": 223.54,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Special Leave Petition C Numbers7421-7422 Of 2008 Shehammal vs. Hasan Khani Rawther Ors",
+          "top1_score": 17.491188
+        },
+        {
+          "query_id": "q02_ipc_302_conviction",
+          "returned": 10,
+          "latency_ms": 264.44,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Ram Sanjiwan Singh Ors vs. State Of Bihar",
+          "top1_score": 34.215782
+        },
+        {
+          "query_id": "q03_bail_financial_fraud",
+          "returned": 10,
+          "latency_ms": 240.74,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (118322024.txt)",
+          "top1_score": 28.464766
+        },
+        {
+          "query_id": "q04_breach_of_contract",
+          "returned": 10,
+          "latency_ms": 223.86,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Number 6086 Of 2015 Slp C Number 19380 Of 2014 State Of Kerala Ors vs. M.K. Jose",
+          "top1_score": 26.007263
+        },
+        {
+          "query_id": "q05_section_138_cheque",
+          "returned": 10,
+          "latency_ms": 243.47,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (979235.txt)",
+          "top1_score": 103.557724
+        },
+        {
+          "query_id": "q06_article_311_dismissal",
+          "returned": 10,
+          "latency_ms": 231.71,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Union Territory, Chandigarh Ors vs. Mohinder Singh",
+          "top1_score": 59.128788
+        },
+        {
+          "query_id": "q07_land_acquisition_comp",
+          "returned": 10,
+          "latency_ms": 241.15,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Ashwani Kumar Dhingra vs. State Of Punjab",
+          "top1_score": 56.094425
+        },
+        {
+          "query_id": "q08_anticipatory_bail_438",
+          "returned": 10,
+          "latency_ms": 230.0,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (257280.txt)",
+          "top1_score": 76.277802
+        },
+        {
+          "query_id": "q09_arbitration_award",
+          "returned": 10,
+          "latency_ms": 248.26,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (1330198.txt)",
+          "top1_score": 97.078735
+        },
+        {
+          "query_id": "q10_motor_accident_claim",
+          "returned": 10,
+          "latency_ms": 255.66,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appellate Jurisdiction Civil Appeal Number 8725 Of 2012 Ramchandra vs. Regional Manager United India Insurance Company Limited",
+          "top1_score": 76.408829
+        },
+        {
+          "query_id": "q11_ipc_302_filtered",
+          "returned": 10,
+          "latency_ms": 278.52,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Munlappan vs. State Of Madras",
+          "top1_score": 44.974201
+        },
+        {
+          "query_id": "q12_ndps_conscious_possession",
+          "returned": 10,
+          "latency_ms": 465.79,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Lucknow vs. Md. Nawaz Khan",
+          "top1_score": 52.493607
+        }
+      ]
+    },
+    "tfidf": {
+      "mean_precision_at_5": 1.0,
+      "mean_precision_at_10": 1.0,
+      "mrr_at_10": 1.0,
+      "mean_provision_match_at_5": 0.75,
+      "mean_category_match_at_5": 0.7167,
+      "mean_latency_ms": 333.53,
+      "p95_latency_ms": 402.95,
+      "per_query": [
+        {
+          "query_id": "q01_inheritance_property",
+          "returned": 10,
+          "latency_ms": 402.95,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Smt. Kasturi Devi vs. Deputy Director Of Consolidation Ors",
+          "top1_score": 0.105942
+        },
+        {
+          "query_id": "q02_ipc_302_conviction",
+          "returned": 10,
+          "latency_ms": 353.15,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (1774730.txt)",
+          "top1_score": 0.139019
+        },
+        {
+          "query_id": "q03_bail_financial_fraud",
+          "returned": 10,
+          "latency_ms": 313.85,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Special Leave Petition (49427111.txt)",
+          "top1_score": 0.176055
+        },
+        {
+          "query_id": "q04_breach_of_contract",
+          "returned": 10,
+          "latency_ms": 335.49,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Fertilizer Corporation Of India Limited Sindri vs. Jagdish Prasad Kesharwani",
+          "top1_score": 0.169695
+        },
+        {
+          "query_id": "q05_section_138_cheque",
+          "returned": 10,
+          "latency_ms": 340.92,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (1570291.txt)",
+          "top1_score": 0.408961
+        },
+        {
+          "query_id": "q06_article_311_dismissal",
+          "returned": 10,
+          "latency_ms": 438.38,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Jaswant Singh vs. State Of Punjab And Ors",
+          "top1_score": 0.192338
+        },
+        {
+          "query_id": "q07_land_acquisition_comp",
+          "returned": 10,
+          "latency_ms": 281.17,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (1439720.txt)",
+          "top1_score": 0.195968
+        },
+        {
+          "query_id": "q08_anticipatory_bail_438",
+          "returned": 10,
+          "latency_ms": 298.33,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (169277.txt)",
+          "top1_score": 0.328802
+        },
+        {
+          "query_id": "q09_arbitration_award",
+          "returned": 10,
+          "latency_ms": 271.95,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (121209265.txt)",
+          "top1_score": 0.255472
+        },
+        {
+          "query_id": "q10_motor_accident_claim",
+          "returned": 10,
+          "latency_ms": 303.91,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "New India Assurance Company Limited vs. Ram Dayal And Ors",
+          "top1_score": 0.208916
+        },
+        {
+          "query_id": "q11_ipc_302_filtered",
+          "returned": 10,
+          "latency_ms": 327.91,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Jurisdiction Criminal Appeal Number 970 Of 2006 Natha Shankar Mahajan vs. State Of Maharashtra",
+          "top1_score": 0.197478
+        },
+        {
+          "query_id": "q12_ndps_conscious_possession",
+          "returned": 10,
+          "latency_ms": 334.3,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (976161.txt)",
+          "top1_score": 0.191734
+        }
+      ]
+    },
+    "semantic_lsa": {
+      "mean_precision_at_5": 0.9667,
+      "mean_precision_at_10": 0.9583,
+      "mrr_at_10": 1.0,
+      "mean_provision_match_at_5": 0.7,
+      "mean_category_match_at_5": 0.6667,
+      "mean_latency_ms": 240.96,
+      "p95_latency_ms": 295.52,
+      "per_query": [
+        {
+          "query_id": "q01_inheritance_property",
+          "returned": 10,
+          "latency_ms": 378.25,
+          "precision_at_5": 0.8,
+          "precision_at_10": 0.8,
+          "mrr": 1.0,
+          "top1_title": "Appeal (1853142.txt)",
+          "top1_score": 0.638409
+        },
+        {
+          "query_id": "q02_ipc_302_conviction",
+          "returned": 10,
+          "latency_ms": 219.26,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (1774730.txt)",
+          "top1_score": 0.774379
+        },
+        {
+          "query_id": "q03_bail_financial_fraud",
+          "returned": 10,
+          "latency_ms": 216.57,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Dolat Ram Ors vs. The State Of Haryana",
+          "top1_score": 0.790532
+        },
+        {
+          "query_id": "q04_breach_of_contract",
+          "returned": 10,
+          "latency_ms": 222.24,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "State Of Gujarat vs. Dahyabhai Zaverbhai",
+          "top1_score": 0.606649
+        },
+        {
+          "query_id": "q05_section_138_cheque",
+          "returned": 10,
+          "latency_ms": 295.52,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (1570291.txt)",
+          "top1_score": 0.905669
+        },
+        {
+          "query_id": "q06_article_311_dismissal",
+          "returned": 10,
+          "latency_ms": 253.93,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Writ Petition (300076.txt)",
+          "top1_score": 0.727503
+        },
+        {
+          "query_id": "q07_land_acquisition_comp",
+          "returned": 10,
+          "latency_ms": 213.74,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (1087933.txt)",
+          "top1_score": 0.838293
+        },
+        {
+          "query_id": "q08_anticipatory_bail_438",
+          "returned": 10,
+          "latency_ms": 214.56,
+          "precision_at_5": 0.8,
+          "precision_at_10": 0.7,
+          "mrr": 1.0,
+          "top1_title": "Dolat Ram Ors vs. The State Of Haryana",
+          "top1_score": 0.776192
+        },
+        {
+          "query_id": "q09_arbitration_award",
+          "returned": 10,
+          "latency_ms": 210.5,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Arbitration Petition Number 23 Of 2015 Purple India Holdings Limited vs. Drilling Offshore Pte. Limited",
+          "top1_score": 0.833219
+        },
+        {
+          "query_id": "q10_motor_accident_claim",
+          "returned": 10,
+          "latency_ms": 209.91,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Civil Appeal Numbers8221-8225 Of 2002 Kamala Mangalal Vayani Ors vs. M S United India Insurance Company Limited Ors",
+          "top1_score": 0.827699
+        },
+        {
+          "query_id": "q11_ipc_302_filtered",
+          "returned": 10,
+          "latency_ms": 246.85,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Appeal (1557318.txt)",
+          "top1_score": 0.804352
+        },
+        {
+          "query_id": "q12_ndps_conscious_possession",
+          "returned": 10,
+          "latency_ms": 210.24,
+          "precision_at_5": 1.0,
+          "precision_at_10": 1.0,
+          "mrr": 1.0,
+          "top1_title": "Special Leave Petition (1098587.txt)",
+          "top1_score": 0.844985
+        }
+      ]
+    }
+  }
+}

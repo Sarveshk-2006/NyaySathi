@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, AlertCircle, Loader2, ArrowRight, Github } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle, Loader2, ArrowRight, Github, User, Gavel } from 'lucide-react';
 import { auth } from '../../firebase';
 import { 
   createUserWithEmailAndPassword, 
@@ -9,11 +9,14 @@ import {
   signInWithPopup 
 } from 'firebase/auth';
 import { LOGO_URL } from '../../utils/mockData';
+import { AccountRole, useAuth } from '../../contexts/AuthContext';
 
 const AuthPage = () => {
+  const { setPendingRole } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLogin, setIsLogin] = useState(true);
+  const [accountRole, setAccountRole] = useState<AccountRole>('citizen');
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -61,6 +64,17 @@ const AuthPage = () => {
     return Object.keys(errors).length === 0;
   };
 
+  const getAuthErrorDetails = (err: unknown): { code?: string; message: string } => {
+    if (typeof err === 'object' && err !== null) {
+      const maybeErr = err as { code?: unknown; message?: unknown };
+      return {
+        code: typeof maybeErr.code === 'string' ? maybeErr.code : undefined,
+        message: typeof maybeErr.message === 'string' ? maybeErr.message : 'Authentication failed. Please try again.',
+      };
+    }
+    return { message: 'Authentication failed. Please try again.' };
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -70,16 +84,19 @@ const AuthPage = () => {
     setIsLoading(true);
     try {
       if (isLogin) {
+        setPendingRole(null);
         await signInWithEmailAndPassword(auth, email, password);
       } else {
+        setPendingRole(accountRole);
         await createUserWithEmailAndPassword(auth, email, password);
       }
       setShowSuccess(true);
       setTimeout(() => {
         setShowSuccess(false);
       }, 2000);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setPendingRole(null);
+      setError(getAuthErrorDetails(err).message);
     } finally {
       setIsLoading(false);
     }
@@ -94,41 +111,39 @@ const AuthPage = () => {
     setForgotEmail('');
   };
 
-  const handleGoogleLogin = async () => {
+  const handleSocialLogin = async (
+    provider: GoogleAuthProvider | GithubAuthProvider,
+    providerLabel: string
+  ) => {
     setError(null);
     setIsLoading(true);
     try {
-      const provider = new GoogleAuthProvider();
-      provider.addScope('profile');
-      provider.addScope('email');
+      setPendingRole(isLogin ? null : accountRole);
       await signInWithPopup(auth, provider);
       setShowSuccess(true);
       setTimeout(() => setShowSuccess(false), 2000);
-    } catch (err: any) {
-      if (err.code !== 'auth/popup-closed-by-user') {
-        setError(err.message || 'Google Sign-In failed. Please try again.');
+    } catch (err: unknown) {
+      setPendingRole(null);
+      const { code, message } = getAuthErrorDetails(err);
+      if (code !== 'auth/popup-closed-by-user') {
+        setError(message || `${providerLabel} Sign-In failed. Please try again.`);
       }
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleGithubLogin = async () => {
-    setError(null);
-    setIsLoading(true);
-    try {
-      const provider = new GithubAuthProvider();
-      provider.addScope('user:email');
-      await signInWithPopup(auth, provider);
-      setShowSuccess(true);
-      setTimeout(() => setShowSuccess(false), 2000);
-    } catch (err: any) {
-      if (err.code !== 'auth/popup-closed-by-user') {
-        setError(err.message || 'GitHub Sign-In failed. Please try again.');
-      }
-    } finally {
-      setIsLoading(false);
-    }
+  const handleGoogleLogin = () => {
+    const provider = new GoogleAuthProvider();
+    provider.addScope('profile');
+    provider.addScope('email');
+    return handleSocialLogin(provider, 'Google');
+  };
+
+  const handleGithubLogin = () => {
+    const provider = new GithubAuthProvider();
+    provider.addScope('user:email');
+    return handleSocialLogin(provider, 'GitHub');
   };
 
   return (
@@ -425,12 +440,81 @@ const AuthPage = () => {
         </div>
 
         {/* Right Panel - Login Form */}
-        <div className="md:w-7/12 p-12 md:p-16 flex flex-col justify-center bg-white right-panel overflow-y-auto max-h-[700px]">
+        <div className="md:w-7/12 p-10 md:p-14 flex flex-col justify-center bg-white right-panel overflow-y-auto md:max-h-[780px]">
           <div className="max-w-md mx-auto w-full">
             <h3 className="text-3xl font-serif font-bold text-slate-900 mb-2 form-title">{isLogin ? 'Welcome Back' : 'Create Account'}</h3>
             <p className="text-slate-500 mb-8 text-base form-subtitle">{isLogin ? 'Access your legal assistance portal' : 'Start your legal empowerment journey'}</p>
 
             <form onSubmit={handleSubmit} className="space-y-5">
+              {/* Account Type Selection (Create Account only) */}
+              {!isLogin && (
+                <div className="space-y-2 form-group">
+                  <label className="text-sm font-semibold text-slate-900 ml-1 block">Register As</label>
+                  <div
+                    role="radiogroup"
+                    aria-label="Account type"
+                    className="grid grid-cols-2 gap-3"
+                  >
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={accountRole === 'citizen'}
+                      onClick={() => setAccountRole('citizen')}
+                      className={`p-3.5 rounded-xl border-2 text-left transition-all flex items-start gap-3 ${
+                        accountRole === 'citizen'
+                          ? 'border-amber-500 bg-amber-50/70 shadow-sm'
+                          : 'border-slate-200 bg-slate-50 hover:border-slate-300'
+                      }`}
+                    >
+                      <div
+                        className={`p-2 rounded-lg flex-shrink-0 ${
+                          accountRole === 'citizen'
+                            ? 'bg-slate-900 text-amber-400'
+                            : 'bg-white text-slate-500 border border-slate-200'
+                        }`}
+                      >
+                        <User className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-slate-900">Citizen</div>
+                        <div className="text-xs text-slate-500 leading-snug">Legal aid &amp; AI tools</div>
+                      </div>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="radio"
+                      aria-checked={accountRole === 'court'}
+                      onClick={() => setAccountRole('court')}
+                      className={`p-3.5 rounded-xl border-2 text-left transition-all flex items-start gap-3 ${
+                        accountRole === 'court'
+                          ? 'border-amber-500 bg-amber-50/70 shadow-sm'
+                          : 'border-slate-200 bg-slate-50 hover:border-slate-300'
+                      }`}
+                    >
+                      <div
+                        className={`p-2 rounded-lg flex-shrink-0 ${
+                          accountRole === 'court'
+                            ? 'bg-slate-900 text-amber-400'
+                            : 'bg-white text-slate-500 border border-slate-200'
+                        }`}
+                      >
+                        <Gavel className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold text-slate-900">Court / Judge</div>
+                        <div className="text-xs text-slate-500 leading-snug">Court portal &amp; cases</div>
+                      </div>
+                    </button>
+                  </div>
+                  {accountRole === 'court' && (
+                    <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                      New accounts registered as Court / Judge will open directly in the Court Portal.
+                    </p>
+                  )}
+                </div>
+              )}
+
               {/* Email Field */}
               <div className={`space-y-2 form-group input-wrapper ${validationErrors.email ? 'error' : ''}`}>
                 <label className="text-sm font-semibold text-slate-900 ml-1 block">Email Address</label>
@@ -585,8 +669,11 @@ const AuthPage = () => {
               <div className="toggle-link text-center">
                 <span className="text-slate-500 text-sm">{isLogin ? "New to Nyay Saathi? " : "Already have an account? "}</span>
                 <button
+                  type="button"
                   onClick={() => {
                     setIsLogin(!isLogin);
+                    setAccountRole('citizen');
+                    setPendingRole(null);
                     setValidationErrors({});
                     setError(null);
                   }}
@@ -600,8 +687,8 @@ const AuthPage = () => {
               {!isLogin && (
                 <p className="text-xs text-slate-500 text-center form-group">
                   By creating an account, you agree to our{' '}
-                  <button className="text-amber-600 hover:underline font-medium">Terms of Service</button> and{' '}
-                  <button className="text-amber-600 hover:underline font-medium">Privacy Policy</button>
+                  <button type="button" className="text-amber-600 hover:underline font-medium">Terms of Service</button> and{' '}
+                  <button type="button" className="text-amber-600 hover:underline font-medium">Privacy Policy</button>
                 </p>
               )}
             </form>

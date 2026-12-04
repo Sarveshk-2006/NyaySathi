@@ -1,125 +1,97 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
-  TrendingUp, TrendingDown, BarChart3, PieChart, Calendar,
-  CheckCircle2, XCircle, Clock, Filter, Download, Award
+  BarChart3,
+  Download,
+  RefreshCw,
+  XCircle,
+  AlertCircle,
+  Briefcase,
 } from 'lucide-react';
-import { HearingSuccessMetrics, CaseCategory } from '../../../types/court';
 import { useCourtAuth } from '../../../contexts/CourtAuthContext';
+import { useCases } from '../../../contexts/CasesContext';
 import { PERMISSIONS } from '../../../types/court';
+import { fetchJudicialAnalytics, JudicialAnalyticsPayload } from '../../../services/analyticsService';
+import { JudicialAnalyticsBoard } from '../../shared/JudicialAnalyticsBoard';
 
 const HearingSuccessRate = () => {
   const { hasPermission, courtUser } = useCourtAuth();
-  const [period, setPeriod] = useState<'daily' | 'weekly' | 'monthly' | 'yearly'>('monthly');
-  const [metrics, setMetrics] = useState<HearingSuccessMetrics | null>(null);
-  const [loading, setLoading] = useState(false);
+  const { cases: firestoreCases, loading: casesLoading } = useCases();
+  const [analytics, setAnalytics] = useState<JudicialAnalyticsPayload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadAnalytics = useCallback(async () => {
+    if (!hasPermission(PERMISSIONS.ANALYTICS_VIEW)) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const payload = await fetchJudicialAnalytics();
+      setAnalytics(payload);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Unable to load judicial analytics.';
+      setError(msg);
+    } finally {
+      setLoading(false);
+    }
+  }, [hasPermission]);
 
   useEffect(() => {
-    loadMetrics();
-  }, [period]);
+    loadAnalytics();
+  }, [loadAnalytics]);
 
-  const loadMetrics = async () => {
-    if (!hasPermission(PERMISSIONS.ANALYTICS_VIEW)) {
-      return;
-    }
-
-    setLoading(true);
-
-    // Mock data - Replace with actual API call
-    const mockMetrics: HearingSuccessMetrics = {
-      judgeId: courtUser?.uid || '',
-      judgeName: courtUser?.name || '',
-      period,
-      startDate: new Date(2026, 0, 1),
-      endDate: new Date(2026, 0, 31),
-      totalHearings: 145,
-      successfulHearings: 98,
-      adjournedHearings: 47,
-      disposedCases: 32,
-      successRate: 67.59,
-      averageHearingsPerCase: 4.5,
-      averageDisposalTime: 89,
-      categoriesBreakdown: [
-        { category: 'criminal', total: 45, successful: 32, successRate: 71.11 },
-        { category: 'civil', total: 38, successful: 28, successRate: 73.68 },
-        { category: 'family', total: 32, successful: 20, successRate: 62.50 },
-        { category: 'consumer', total: 15, successful: 10, successRate: 66.67 },
-        { category: 'labor', total: 10, successful: 6, successRate: 60.00 },
-        { category: 'other', total: 5, successful: 2, successRate: 40.00 },
-      ] as any,
-      comparisonWithPrevious: {
-        period: 'December 2025',
-        successRate: 63.24,
-        percentageChange: 6.88,
-      },
-      calculatedAt: new Date(),
-    };
-
-    setTimeout(() => {
-      setMetrics(mockMetrics);
-      setLoading(false);
-    }, 500);
-  };
-
-  const getCategoryColor = (category: string) => {
-    const colors: Record<string, string> = {
-      criminal: 'bg-red-500',
-      civil: 'bg-blue-500',
-      family: 'bg-purple-500',
-      consumer: 'bg-green-500',
-      labor: 'bg-orange-500',
-      constitutional: 'bg-indigo-500',
-      tax: 'bg-yellow-500',
-      other: 'bg-gray-500',
-    };
-    return colors[category] || 'bg-gray-500';
-  };
-
-  const getSuccessRateColor = (rate: number) => {
-    if (rate >= 75) return 'text-green-600';
-    if (rate >= 60) return 'text-blue-600';
-    if (rate >= 45) return 'text-orange-600';
-    return 'text-red-600';
-  };
+  const disposedFirestoreCount = firestoreCases.filter((c) => c.status === 'disposed').length;
+  const activeFirestoreCount = firestoreCases.filter(
+    (c) => !['disposed', 'dismissed', 'withdrawn'].includes(c.status)
+  ).length;
 
   const downloadReport = () => {
-    if (!metrics) return;
+    if (!analytics) return;
+    const { overview, outcomes, dataQuality } = analytics;
+    const ds = dataQuality.dataScience;
+    const corpus = overview.historicalCorpus;
 
-    const report = `
-HEARING SUCCESS RATE REPORT
-${metrics.judgeName}
-${metrics.period.toUpperCase()} REPORT
-${metrics.startDate.toLocaleDateString()} - ${metrics.endDate.toLocaleDateString()}
-
-OVERALL METRICS
-- Total Hearings: ${metrics.totalHearings}
-- Successful Hearings: ${metrics.successfulHearings}
-- Adjourned Hearings: ${metrics.adjournedHearings}
-- Success Rate: ${metrics.successRate.toFixed(2)}%
-- Disposed Cases: ${metrics.disposedCases}
-- Average Hearings per Case: ${metrics.averageHearingsPerCase}
-- Average Disposal Time: ${metrics.averageDisposalTime} days
-
-CATEGORY BREAKDOWN
-${metrics.categoriesBreakdown.map(cat => `
-${cat.category.toUpperCase()}
-  Total: ${cat.total}
-  Successful: ${cat.successful}
-  Success Rate: ${cat.successRate.toFixed(2)}%
-`).join('')}
-
-COMPARISON WITH PREVIOUS PERIOD
-Previous Period: ${metrics.comparisonWithPrevious?.period}
-Previous Success Rate: ${metrics.comparisonWithPrevious?.successRate.toFixed(2)}%
-Change: ${metrics.comparisonWithPrevious?.percentageChange > 0 ? '+' : ''}${metrics.comparisonWithPrevious?.percentageChange.toFixed(2)}%
-
-Generated on: ${new Date().toLocaleString()}
-    `.trim();
+    const report = [
+      'NYAYSATHI JUDICIAL INTELLIGENCE & ANALYTICS REPORT',
+      `Prepared For: ${courtUser?.name || 'Court Portal User'}`,
+      `Schema Version: ${analytics.schemaVersion}`,
+      `Generated At: ${analytics.generatedAt}`,
+      '',
+      'VALIDATED DATASET SUMMARY',
+      `- Historical Appellate Corpus (corpus.sqlite): ${corpus?.totalIndexedDocs ?? 'N/A'} unique cases (${corpus?.explicitDateDocs ?? 'N/A'} dated ${corpus?.yearRange?.min ?? ''}-${corpus?.yearRange?.max ?? ''})`,
+      `- Sentencing Reference Records (Indian_Court_Sentences_500.csv): ${overview.sentencingDatasetRecords} across ${overview.sentencingOffenseCategories} offense types`,
+      `- Unique IPC Statutory Sections (fir-ipc_dataset.csv): ${overview.ipcStatutorySectionsCount}`,
+      `- Landmark Supreme Court Cases (src/data/cases.json): ${overview.landmarkCasesCount}`,
+      '',
+      'SENTENCING BREAKDOWN',
+      ...outcomes.sentencingBreakdown.sentenceTypes.map(
+        (s) => `- ${s.sentenceType}: ${s.count} (${s.percentage}%)`
+      ),
+      '',
+      'DATA SCIENCE & ML BENCHMARK TELEMETRY',
+      ds?.retrievalBenchmark?.available
+        ? `- Historical Retrieval (BM25 + Provision): P@5=${ds.retrievalBenchmark.bm25WithProvision?.precisionAt5Pct}%, Recall@10=${ds.retrievalBenchmark.bm25WithProvision?.recallAt10Pct}%, MRR@10=${ds.retrievalBenchmark.bm25WithProvision?.mrrAt10}, nDCG@10=${ds.retrievalBenchmark.bm25WithProvision?.ndcgAt10}`
+        : '- Retrieval benchmark unavailable',
+      ds?.mlOutcomeEvaluation?.available
+        ? `- Outcome Classifier Research Evaluation (v2): Test Accuracy=${ds.mlOutcomeEvaluation.testMetrics?.accuracyPct}% (Majority Baseline=${ds.mlOutcomeEvaluation.testMetrics?.majorityBaselinePct}%), Macro F1=${ds.mlOutcomeEvaluation.testMetrics?.macroF1Pct}%, ROC-AUC=${ds.mlOutcomeEvaluation.testMetrics?.rocAucOvrMacro} [RESEARCH ONLY]`
+        : '- ML evaluation unavailable',
+      '',
+      'NJDG INTEGRATION STATUS',
+      `- ${overview.njdgStatus?.statusLabel ?? 'Not Connected'} (${overview.njdgStatus?.officialPortalUrl ?? 'https://njdg.ecourts.gov.in/njdg_v3/'})`,
+      '',
+      'LIVE FIRESTORE COURT CASES',
+      `- Total Synced Cases: ${firestoreCases.length}`,
+      `- Active Cases: ${activeFirestoreCount}`,
+      `- Disposed Cases: ${disposedFirestoreCount}`,
+      '',
+      'LIMITATIONS',
+      analytics.overview.coverageNote,
+    ].join('\n');
 
     const blob = new Blob([report], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `hearing-success-report-${period}-${Date.now()}.txt`;
+    a.download = `judicial-intelligence-report-${Date.now()}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -130,252 +102,116 @@ Generated on: ${new Date().toLocaleString()}
         <div className="bg-white rounded-xl shadow-lg p-8 text-center max-w-md">
           <XCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
           <h2 className="text-2xl font-bold text-slate-900 mb-2">Access Denied</h2>
-          <p className="text-slate-600">You don't have permission to view analytics.</p>
+          <p className="text-slate-600">You don&apos;t have permission to view analytics.</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 animate-fade-in">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* Header */}
-        <div className="bg-gradient-to-r from-slate-900 to-slate-700 rounded-3xl shadow-xl p-8 text-white relative overflow-hidden animate-slide-up">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl"></div>
-          <div className="flex items-center justify-between relative z-10">
+    <div className="min-h-screen bg-slate-50 p-4 sm:p-6">
+      <div className="max-w-7xl mx-auto space-y-6">
+        {/* Institutional Header */}
+        <div className="bg-slate-900 rounded-3xl shadow-sm border border-slate-800 p-6 sm:p-7 text-white">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
             <div>
-              <h1 className="text-4xl font-serif font-bold text-white">Hearing Success Rate</h1>
-              <p className="text-slate-200 mt-2 font-medium">Performance analytics and insights</p>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-teal-300 text-xs font-semibold mb-2">
+                NyaySathi Court Portal · Data Science &amp; Legal Analytics
+              </div>
+              <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white flex items-center gap-3">
+                <BarChart3 className="w-7 h-7 text-teal-400 shrink-0" />
+                Judicial Intelligence &amp; Analytics Dashboard
+              </h1>
+              <p className="text-slate-300 mt-1.5 text-sm">
+                Dataset-backed case trends, IPC &amp; sentencing statistics, NLP &amp; ML evaluations, and NJDG reference context
+              </p>
             </div>
-          </div>
-        </div>
-
-        {/* Controls */}
-        <div className="bg-white rounded-3xl shadow-xl p-6 border border-slate-100 animate-slide-up delay-100">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold uppercase tracking-wide text-slate-700">Reporting Period</h3>
-            <div className="flex items-center gap-4">
-              <select
-                value={period}
-                onChange={(e) => setPeriod(e.target.value as any)}
-                className="px-4 py-2.5 border-2 border-slate-200 rounded-xl focus:ring-2 focus:ring-amber-500 focus:border-amber-500 font-semibold bg-slate-50"
+            <div className="flex items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={loadAnalytics}
+                disabled={loading}
+                className="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-sm font-semibold transition-all flex items-center gap-2 border border-white/20 disabled:opacity-50"
               >
-                <option value="daily">Daily</option>
-                <option value="weekly">Weekly</option>
-                <option value="monthly">Monthly</option>
-                <option value="yearly">Yearly</option>
-              </select>
-              {hasPermission(PERMISSIONS.REPORTS_GENERATE) && (
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                Refresh
+              </button>
+              {hasPermission(PERMISSIONS.REPORTS_GENERATE) && analytics && (
                 <button
+                  type="button"
                   onClick={downloadReport}
-                  className="px-6 py-2.5 bg-slate-900 text-white rounded-xl font-bold hover:bg-slate-800 hover:scale-[1.02] transition-all shadow-lg shadow-slate-900/30 flex items-center gap-2"
+                  className="px-5 py-2.5 bg-teal-700 hover:bg-teal-600 text-white rounded-xl text-sm font-bold transition-all shadow flex items-center gap-2"
                 >
-                  <Download className="w-5 h-5" />
-                  Download Report
+                  <Download className="w-4 h-4" />
+                  Export Summary
                 </button>
               )}
             </div>
           </div>
         </div>
 
-        {loading ? (
-          <div className="bg-white rounded-3xl shadow-xl p-12 text-center border border-slate-100 animate-slide-up delay-200">
-            <div className="animate-spin rounded-full h-12 w-12 border-4 border-slate-200 border-t-slate-900 mx-auto mb-4"></div>
-            <p className="text-slate-600 font-medium">Loading analytics...</p>
-          </div>
-        ) : metrics ? (
-          <>
-            {/* Key Metrics */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 animate-slide-up delay-200">
-              <div className="bg-white rounded-2xl shadow-lg p-6 border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="p-3 bg-blue-100 rounded-lg">
-                    <BarChart3 className="w-6 h-6 text-blue-600" />
-                  </div>
-                  {metrics.comparisonWithPrevious && (
-                    <div className={`flex items-center gap-1 text-sm font-semibold ${
-                      metrics.comparisonWithPrevious.percentageChange > 0 ? 'text-green-600' : 'text-red-600'
-                    }`}>
-                      {metrics.comparisonWithPrevious.percentageChange > 0 ? (
-                        <TrendingUp className="w-4 h-4" />
-                      ) : (
-                        <TrendingDown className="w-4 h-4" />
-                      )}
-                      {Math.abs(metrics.comparisonWithPrevious.percentageChange).toFixed(1)}%
-                    </div>
-                  )}
-                </div>
-                <p className="text-sm text-slate-600 font-medium mb-1">Success Rate</p>
-                <p className={`text-3xl font-bold ${getSuccessRateColor(metrics.successRate)}`}>
-                  {metrics.successRate.toFixed(1)}%
-                </p>
-                <p className="text-xs text-slate-500 mt-2">
-                  {metrics.successfulHearings} of {metrics.totalHearings} hearings
+        {/* Live Firestore Court Docket Summary (real synced counts only) */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <Briefcase className="w-5 h-5 text-blue-700" />
+              <div>
+                <h2 className="text-sm font-bold text-slate-900">Live Firestore Court Docket</h2>
+                <p className="text-xs text-slate-500">
+                  Real-time case count from NyaySathi&apos;s synced Firestore cases collection (separate from historical &amp; NJDG datasets)
                 </p>
               </div>
-
-              <div className="bg-white rounded-2xl shadow-lg p-6 border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="p-3 bg-green-100 rounded-lg">
-                    <CheckCircle2 className="w-6 h-6 text-green-600" />
-                  </div>
-                </div>
-                <p className="text-sm text-slate-600 font-medium mb-1">Disposed Cases</p>
-                <p className="text-3xl font-bold text-slate-900">{metrics.disposedCases}</p>
-                <p className="text-xs text-slate-500 mt-2">Cases concluded</p>
-              </div>
-
-              <div className="bg-white rounded-2xl shadow-lg p-6 border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="p-3 bg-orange-100 rounded-lg">
-                    <Clock className="w-6 h-6 text-orange-600" />
-                  </div>
-                </div>
-                <p className="text-sm text-slate-600 font-medium mb-1">Avg. Disposal Time</p>
-                <p className="text-3xl font-bold text-slate-900">{metrics.averageDisposalTime}</p>
-                <p className="text-xs text-slate-500 mt-2">days</p>
-              </div>
-
-              <div className="bg-white rounded-2xl shadow-lg p-6 border border-slate-100 hover:shadow-xl hover:-translate-y-1 transition-all">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="p-3 bg-purple-100 rounded-lg">
-                    <Award className="w-6 h-6 text-purple-600" />
-                  </div>
-                </div>
-                <p className="text-sm text-slate-600 font-medium mb-1">Avg. Hearings/Case</p>
-                <p className="text-3xl font-bold text-slate-900">{metrics.averageHearingsPerCase}</p>
-                <p className="text-xs text-slate-500 mt-2">hearings</p>
-              </div>
             </div>
-
-            {/* Charts Row */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-slide-up delay-300">
-              {/* Success vs Adjourned */}
-              <div className="bg-white rounded-2xl shadow-lg p-6 border border-slate-100 hover:shadow-xl transition-all">
-                <h3 className="text-lg font-semibold text-slate-900 mb-6">Hearing Outcomes</h3>
-                <div className="space-y-4">
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <CheckCircle2 className="w-5 h-5 text-green-600" />
-                        <span className="text-sm font-semibold text-slate-700">Successful</span>
-                      </div>
-                      <span className="text-sm font-bold text-slate-900">{metrics.successfulHearings}</span>
-                    </div>
-                    <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-green-500 rounded-full transition-all"
-                        style={{ width: `${(metrics.successfulHearings / metrics.totalHearings) * 100}%` }}
-                      ></div>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      {((metrics.successfulHearings / metrics.totalHearings) * 100).toFixed(1)}%
-                    </p>
-                  </div>
-
-                  <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <div className="flex items-center gap-2">
-                        <XCircle className="w-5 h-5 text-orange-600" />
-                        <span className="text-sm font-semibold text-slate-700">Adjourned</span>
-                      </div>
-                      <span className="text-sm font-bold text-slate-900">{metrics.adjournedHearings}</span>
-                    </div>
-                    <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
-                      <div
-                        className="h-full bg-orange-500 rounded-full transition-all"
-                        style={{ width: `${(metrics.adjournedHearings / metrics.totalHearings) * 100}%` }}
-                      ></div>
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1">
-                      {((metrics.adjournedHearings / metrics.totalHearings) * 100).toFixed(1)}%
-                    </p>
-                  </div>
-
-                  <div className="pt-4 border-t border-slate-200">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-semibold text-slate-700">Total Hearings</span>
-                      <span className="font-bold text-slate-900 text-lg">{metrics.totalHearings}</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Category Breakdown */}
-              <div className="bg-white rounded-2xl shadow-lg p-6 border border-slate-100 hover:shadow-xl transition-all">
-                <h3 className="text-lg font-semibold text-slate-900 mb-6">Success Rate by Category</h3>
-                <div className="space-y-3">
-                  {metrics.categoriesBreakdown
-                    .sort((a, b) => b.successRate - a.successRate)
-                    .map((cat) => (
-                      <div key={cat.category}>
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center gap-2">
-                            <div className={`w-3 h-3 ${getCategoryColor(cat.category)} rounded-full`}></div>
-                            <span className="text-sm font-semibold text-slate-700 capitalize">
-                              {cat.category}
-                            </span>
-                          </div>
-                          <div className="flex items-center gap-3">
-                            <span className="text-xs text-slate-500">
-                              {cat.successful}/{cat.total}
-                            </span>
-                            <span className={`text-sm font-bold ${getSuccessRateColor(cat.successRate)}`}>
-                              {cat.successRate.toFixed(1)}%
-                            </span>
-                          </div>
-                        </div>
-                        <div className="h-2 bg-slate-100 rounded-full overflow-hidden">
-                          <div
-                            className={`h-full ${getCategoryColor(cat.category)} rounded-full transition-all`}
-                            style={{ width: `${cat.successRate}%` }}
-                          ></div>
-                        </div>
-                      </div>
-                    ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Comparison Card */}
-            {metrics.comparisonWithPrevious && (
-              <div className="bg-white rounded-2xl shadow-lg p-6 border border-slate-100 hover:shadow-xl transition-all animate-slide-up delay-400">
-                <h3 className="text-lg font-serif font-bold text-slate-900 mb-4">Period Comparison</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div>
-                    <p className="text-sm text-slate-600 mb-1">Previous Period</p>
-                    <p className="text-xl font-bold text-slate-900">{metrics.comparisonWithPrevious.period}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-slate-600 mb-1">Previous Success Rate</p>
-                    <p className="text-xl font-bold text-slate-900">
-                      {metrics.comparisonWithPrevious.successRate.toFixed(1)}%
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-slate-600 mb-1">Change</p>
-                    <div className={`flex items-center gap-2 text-xl font-bold ${
-                      metrics.comparisonWithPrevious.percentageChange > 0 ? 'text-green-600' : 'text-red-600'
-                    }`}>
-                      {metrics.comparisonWithPrevious.percentageChange > 0 ? (
-                        <TrendingUp className="w-6 h-6" />
-                      ) : (
-                        <TrendingDown className="w-6 h-6" />
-                      )}
-                      {metrics.comparisonWithPrevious.percentageChange > 0 ? '+' : ''}
-                      {metrics.comparisonWithPrevious.percentageChange.toFixed(2)}%
-                    </div>
-                  </div>
-                </div>
+            {casesLoading ? (
+              <span className="text-xs text-slate-500">Syncing Firestore docket...</span>
+            ) : firestoreCases.length === 0 ? (
+              <span className="text-xs text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg">
+                No court cases currently stored in Firestore
+              </span>
+            ) : (
+              <div className="flex flex-wrap gap-3 text-xs font-semibold">
+                <span className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800">
+                  Total Cases: {firestoreCases.length}
+                </span>
+                <span className="px-3 py-1.5 rounded-lg bg-blue-50 text-blue-800 border border-blue-200">
+                  Active: {activeFirestoreCount}
+                </span>
+                <span className="px-3 py-1.5 rounded-lg bg-teal-50 text-teal-800 border border-teal-200">
+                  Disposed: {disposedFirestoreCount}
+                </span>
               </div>
             )}
-          </>
-        ) : (
-          <div className="bg-white rounded-3xl shadow-xl p-12 text-center border border-slate-100 animate-slide-up delay-200">
-            <BarChart3 className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-            <p className="text-slate-600 text-lg font-medium">No analytics data available</p>
           </div>
-        )}
+        </div>
+
+        {/* Unified Judicial Intelligence Dashboard */}
+        {loading ? (
+          <div className="bg-white rounded-2xl shadow-sm p-12 text-center border border-slate-200">
+            <div className="animate-spin rounded-full h-10 w-10 border-4 border-slate-200 border-t-teal-700 mx-auto mb-3"></div>
+            <p className="text-slate-600 text-sm font-medium">Loading validated judicial analytics...</p>
+          </div>
+        ) : error ? (
+          <div className="bg-white rounded-2xl shadow-sm p-8 border border-red-200 flex items-start gap-3">
+            <AlertCircle className="w-6 h-6 text-red-600 shrink-0 mt-0.5" />
+            <div>
+              <h3 className="font-bold text-slate-900">Unable to Load Analytics</h3>
+              <p className="text-sm text-slate-600 mt-1">{error}</p>
+              <button
+                type="button"
+                onClick={loadAnalytics}
+                className="mt-4 px-4 py-2 bg-slate-900 text-white text-xs font-semibold rounded-lg hover:bg-slate-800"
+              >
+                Retry
+              </button>
+            </div>
+          </div>
+        ) : analytics ? (
+          <JudicialAnalyticsBoard
+            data={analytics}
+            variant="court"
+            liveCourtCaseCount={firestoreCases.length}
+          />
+        ) : null}
       </div>
     </div>
   );

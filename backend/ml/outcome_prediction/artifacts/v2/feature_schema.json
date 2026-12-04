@@ -1,0 +1,73 @@
+{
+  "schema_version": "3c2.2.0",
+  "approved_input_columns": [
+    "case_category",
+    "case_type"
+  ],
+  "preprocessed_feature_columns": [
+    "case_category_clean",
+    "case_type_clean"
+  ],
+  "allowed_case_categories": [
+    "civil",
+    "criminal"
+  ],
+  "allowed_case_types": [
+    "appeal",
+    "contempt petition",
+    "election petition",
+    "review petition",
+    "special leave petition",
+    "transfer petition",
+    "writ petition"
+  ],
+  "min_case_type_support": 15,
+  "missing_or_unseen_handling": {
+    "sentinel_token": "__UNSEEN_OR_MISSING__",
+    "encoding_strategy": "OneHotEncoder(handle_unknown='ignore') -> all-zero vector",
+    "shortcut_prevention": "No 'unknown' category token is fitted; training rows with missing `case_type` (100% Other artifact) or missing `case_category` are excluded from supervised fitting."
+  },
+  "excluded_columns": {
+    "Unnamed: 0": "Row index",
+    "name": "Document filename identifier (used only for deduplication)",
+    "judgement": "Direct post-judgment court decision text",
+    "proof_sentence": "Post-judgment supporting verdict sentence",
+    "tokens": "Post-judgment token count",
+    "sentences": "Post-judgment sentence count",
+    "case_info": "Excluded in v2 because it is a 5000-char truncated judgment document lacking separable pre-judgment fact/pleading sections and leaking operative dispositions in shorter orders."
+  },
+  "feature_audit_matrix": [
+    {
+      "column": "case_category",
+      "meaning": "Civil vs Criminal jurisdiction",
+      "available_pre_judgment": true,
+      "missingness_strategy": "Excluded during supervised training; mapped neutrally to all-zeros at inference",
+      "leakage_risk": "Low after isolating parser-missing rows",
+      "decision": "INCLUDE"
+    },
+    {
+      "column": "case_type",
+      "meaning": "Procedural filing petition/appeal category",
+      "available_pre_judgment": true,
+      "missingness_strategy": "Excluded 622 NaN rows (100% Other artifact); >=15 support filter; all-zero fallback",
+      "leakage_risk": "Low after removing `unknown` shortcut; reflects filing-stage posture",
+      "decision": "INCLUDE"
+    },
+    {
+      "column": "case_info",
+      "meaning": "First <=5000 chars of Indian Kanoon judgment document",
+      "available_pre_judgment": false,
+      "missingness_strategy": "N/A",
+      "leakage_risk": "HIGH (direct operative verdict phrases & judge sign-offs in <5000-char orders)",
+      "decision": "EXCLUDE"
+    },
+    {
+      "column": "judgement / proof_sentence / tokens / sentences",
+      "meaning": "Post-judgment text and lengths",
+      "available_pre_judgment": false,
+      "missingness_strategy": "N/A",
+      "leakage_risk": "CRITICAL (direct target & outcome length leakage)",
+      "decision": "EXCLUDE"
+    }
+  ]
+}
