@@ -33,7 +33,6 @@ import {
   NjdgReferenceSection,
 } from './analytics/NjdgAndProvenanceSection';
 
-// NyaySathi harmonized palette: Deep Navy, Amber Gold, Slate Steel, Soft Slate
 const NYAY_COLORS = ['#0f172a', '#d97706', '#475569', '#0284c7', '#94a3b8'];
 const OUTCOME_COLORS = ['#0f172a', '#d97706', '#64748b', '#cbd5e1'];
 
@@ -70,24 +69,23 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
   if (variant === 'citizen') {
     const topOffenses = caseTypes.sentencingOffenses.slice(0, 10);
     return (
-      <div className="space-y-8">
-        {/* Citizen Provenance Banner (matched to PageContainer Card styling) */}
-        <div className="bg-white rounded-2xl border-t-4 border-amber-500 border-x border-b border-slate-200 shadow-lg p-6">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="flex items-start gap-3.5">
-              <div className="p-2.5 rounded-xl bg-slate-900 text-amber-400 shrink-0 shadow-sm">
-                <Database className="w-5 h-5" />
+      <div className="space-y-5">
+        <div className="bg-white rounded-2xl border-t-4 border-amber-500 border-x border-b border-slate-200 shadow-sm p-5">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <div className="p-2 rounded-xl bg-slate-900 text-amber-400 shrink-0">
+                <Database className="w-4 h-4" />
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-lg font-serif font-bold text-slate-900">
+                  <h3 className="text-base font-serif font-bold text-slate-900">
                     Validated Judicial Data Coverage
                   </h3>
-                  <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                  <span className="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                     v{data.schemaVersion}
                   </span>
                 </div>
-                <p className="text-sm text-slate-600 mt-1">{overview.coverageNote}</p>
+                <p className="text-xs text-slate-600 mt-0.5">{overview.coverageNote}</p>
               </div>
             </div>
             <div className="text-xs text-slate-500 shrink-0 font-medium">
@@ -95,34 +93,29 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5 pt-5 border-t border-slate-100">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-100">
             {provenance.datasetsEvaluated.map((ds) => (
-              <div
-                key={ds.id}
-                className="bg-slate-50 rounded-xl p-4 border border-slate-200/80 hover:border-amber-300 transition-colors"
-              >
+              <div key={ds.id} className="bg-slate-50 rounded-xl p-3 border border-slate-200/80">
                 <span className="text-xs font-bold text-slate-700 block truncate">{ds.name}</span>
-                <p className="text-2xl font-serif font-bold text-slate-900 mt-1.5">
+                <p className="text-xl font-serif font-bold text-slate-900 mt-1">
                   {ds.recordCount !== null ? ds.recordCount.toLocaleString('en-IN') : 'N/A'}{' '}
                   <span className="text-xs font-sans font-normal text-slate-500">records</span>
                 </p>
-                <p className="text-xs text-slate-500 mt-1.5 line-clamp-2">{ds.scopeLimitation}</p>
               </div>
             ))}
           </div>
         </div>
 
-        {/* Citizen Summary Charts */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-md p-6">
-            <h4 className="text-lg font-serif font-bold text-slate-900 flex items-center gap-2">
-              <Scale className="w-5 h-5 text-amber-600" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <h4 className="text-base font-serif font-bold text-slate-900 flex items-center gap-2">
+              <Scale className="w-4 h-4 text-amber-600" />
               Statutory Sentence Distribution
             </h4>
-            <p className="text-xs text-slate-500 mt-0.5 mb-4">
-              Reference breakdown across {sentencing.totalRecords} statutory offense templates
+            <p className="text-xs text-slate-500 mt-0.5 mb-3">
+              Across {sentencing.totalRecords} statutory offense templates
             </p>
-            <div className="h-64">
+            <div className="h-52">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
                   <Pie
@@ -131,8 +124,8 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
                     nameKey="sentenceType"
                     cx="50%"
                     cy="50%"
-                    innerRadius={50}
-                    outerRadius={84}
+                    innerRadius={44}
+                    outerRadius={74}
                     paddingAngle={2}
                   >
                     {sentencing.sentenceTypes.map((entry, idx) => (
@@ -140,29 +133,29 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
                     ))}
                   </Pie>
                   <Tooltip />
-                  <Legend wrapperStyle={{ fontSize: '12px' }} />
+                  <Legend wrapperStyle={{ fontSize: '11px' }} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
           </div>
 
           {appellate.available && (
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-md p-6">
-              <h4 className="text-lg font-serif font-bold text-slate-900 flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-amber-600" />
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <h4 className="text-base font-serif font-bold text-slate-900 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-amber-600" />
                 Appellate Judgment Outcomes
               </h4>
-              <p className="text-xs text-slate-500 mt-0.5 mb-4">
-                Historical share by case category ({appellate.totalRecords?.toLocaleString('en-IN')} Jud-IPL cases)
+              <p className="text-xs text-slate-500 mt-0.5 mb-3">
+                Share by case category ({appellate.totalRecords?.toLocaleString('en-IN')} Jud-IPL cases)
               </p>
-              <div className="h-64">
+              <div className="h-52">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={appellateCategoryData} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
+                  <BarChart data={appellateCategoryData} margin={{ top: 8, right: 16, left: 0, bottom: 4 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                     <XAxis dataKey="category" tick={{ fontSize: 12, fill: '#334155' }} />
-                    <YAxis unit="%" tick={{ fontSize: 12, fill: '#64748b' }} domain={[0, 60]} />
+                    <YAxis unit="%" tick={{ fontSize: 11, fill: '#64748b' }} domain={[0, 60]} />
                     <Tooltip formatter={(v: number) => `${v}%`} />
-                    <Legend wrapperStyle={{ fontSize: '12px' }} />
+                    <Legend wrapperStyle={{ fontSize: '11px' }} />
                     <Bar dataKey="Accepted" fill="#d97706" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="Rejected" fill="#0f172a" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="Other" fill="#64748b" radius={[4, 4, 0, 0]} />
@@ -173,31 +166,34 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
           )}
         </div>
 
-        {/* Citizen Reference Table */}
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-md p-6">
-          <h4 className="text-lg font-serif font-bold text-slate-900 mb-1">
-            Common Offenses &amp; Statutory Penalty Reference
-          </h4>
-          <p className="text-xs text-slate-500 mb-4">
-            Source: Indian_Court_Sentences_500.csv (educational statutory bracket reference)
-          </p>
-          <div className="overflow-x-auto">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h4 className="text-base font-serif font-bold text-slate-900">
+                Common Offenses &amp; Statutory Penalty Reference
+              </h4>
+              <p className="text-xs text-slate-500">
+                Source: Indian_Court_Sentences_500.csv (scroll table internally for details)
+              </p>
+            </div>
+          </div>
+          <div className="max-h-64 overflow-y-auto rounded-xl border border-slate-200">
             <table className="w-full text-sm text-left">
-              <thead className="bg-slate-900 text-white text-xs uppercase">
+              <thead className="bg-slate-900 text-white text-xs uppercase sticky top-0">
                 <tr>
-                  <th className="py-3 px-4 rounded-tl-lg">Offense Type</th>
-                  <th className="py-3 px-4">IPC / Act</th>
-                  <th className="py-3 px-4">Primary Sentence</th>
-                  <th className="py-3 px-4 rounded-tr-lg">Median Fine</th>
+                  <th className="py-2.5 px-4">Offense Type</th>
+                  <th className="py-2.5 px-4">IPC / Act</th>
+                  <th className="py-2.5 px-4">Primary Sentence</th>
+                  <th className="py-2.5 px-4">Median Fine</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {topOffenses.map((row) => (
-                  <tr key={row.caseType} className="hover:bg-amber-50/40 transition-colors">
-                    <td className="py-3 px-4 font-semibold text-slate-900">{row.caseType}</td>
-                    <td className="py-3 px-4 text-amber-700 font-semibold">{row.ipcSection}</td>
-                    <td className="py-3 px-4 text-slate-700">{row.primarySentenceType}</td>
-                    <td className="py-3 px-4 text-slate-800 font-medium">
+                  <tr key={row.caseType} className="hover:bg-amber-50/40">
+                    <td className="py-2 px-4 font-semibold text-slate-900">{row.caseType}</td>
+                    <td className="py-2 px-4 text-amber-700 font-semibold">{row.ipcSection}</td>
+                    <td className="py-2 px-4 text-slate-700">{row.primarySentenceType}</td>
+                    <td className="py-2 px-4 text-slate-800 font-medium">
                       {row.medianFineInr !== null ? `₹${row.medianFineInr.toLocaleString('en-IN')}` : 'N/A'}
                     </td>
                   </tr>
@@ -210,7 +206,7 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
     );
   }
 
-  // COURT PORTAL — Full Phase 4A Judicial Intelligence & Data Science Dashboard
+  // COURT PORTAL — Compact, Low-Scroll Judicial Intelligence & Data Science Dashboard
   const tabs: Array<{
     id: CourtAnalyticsTab;
     label: string;
@@ -232,9 +228,9 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
   const totalCorpusDocs = corpus?.totalIndexedDocs || 43744;
 
   return (
-    <div className="space-y-6">
-      {/* Harmonized Navy + Gold Tab Navigation */}
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-2 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+    <div className="space-y-4">
+      {/* Compact Tab Navigation Bar */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-1.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-1.5">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -243,9 +239,9 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-left transition-all ${
+              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-left transition-all ${
                 isActive
-                  ? 'bg-slate-900 text-white shadow-md'
+                  ? 'bg-slate-900 text-white shadow-sm'
                   : 'text-slate-700 hover:bg-amber-50/70 hover:text-slate-900'
               }`}
             >
@@ -254,12 +250,12 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
                   isActive ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-100 text-slate-500'
                 }`}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-3.5 h-3.5" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs sm:text-sm font-bold truncate">{tab.label}</div>
+                <div className="text-xs font-bold truncate">{tab.label}</div>
                 <div
-                  className={`text-[11px] truncate ${
+                  className={`text-[10px] truncate ${
                     isActive ? 'text-slate-300' : 'text-slate-500'
                   }`}
                 >
@@ -271,17 +267,16 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
         })}
       </div>
 
-      {/* SECTION A: Judicial Overview */}
+      {/* SECTION A: Judicial Overview (Fits 100% cleanly on 1 desktop screen!) */}
       {activeTab === 'overview' && (
-        <div className="space-y-6">
-          {/* Source-Attributed Overview Cards (matching JudgeDashboard stat cards) */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {[
               {
                 label: 'Historical Corpus',
                 badge: 'Jud-IPL v2',
                 value: totalCorpusDocs.toLocaleString('en-IN'),
-                sub: `${corpus?.explicitDateDocs?.toLocaleString('en-IN') ?? '22,252'} dated (${corpus?.yearRange?.min ?? 1950}–${corpus?.yearRange?.max ?? 2010}) · ${corpus?.undatedDocs?.toLocaleString('en-IN') ?? '21,492'} undated`,
+                sub: `${corpus?.explicitDateDocs?.toLocaleString('en-IN') ?? '22,252'} dated (${corpus?.yearRange?.min ?? 1950}–${corpus?.yearRange?.max ?? 2010})`,
                 icon: Database,
                 iconBg: 'bg-slate-900',
               },
@@ -289,7 +284,7 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
                 label: 'Accepted vs Rejected',
                 badge: '43,744 Cases',
                 value: `${((acceptedCorpusCount / totalCorpusDocs) * 100).toFixed(1)}% / ${((rejectedCorpusCount / totalCorpusDocs) * 100).toFixed(1)}%`,
-                sub: `${acceptedCorpusCount.toLocaleString('en-IN')} Accepted · ${rejectedCorpusCount.toLocaleString('en-IN')} Rejected (rest Other)`,
+                sub: `${acceptedCorpusCount.toLocaleString('en-IN')} Acc · ${rejectedCorpusCount.toLocaleString('en-IN')} Rej`,
                 icon: Gavel,
                 iconBg: 'bg-amber-600',
               },
@@ -297,7 +292,7 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
                 label: 'Statutory IPC Sections',
                 badge: 'FIR-IPC CSV',
                 value: overview.ipcStatutorySectionsCount.toLocaleString('en-IN'),
-                sub: `Unique IPC provisions across ${caseTypes.ipcChapters?.length ?? 12} chapters (duplicates removed)`,
+                sub: `Across ${caseTypes.ipcChapters?.length ?? 12} official chapters`,
                 icon: BookOpen,
                 iconBg: 'bg-slate-800',
               },
@@ -305,7 +300,7 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
                 label: 'Sentencing & Landmark',
                 badge: '500 + 20 SC',
                 value: `${overview.sentencingDatasetRecords} + ${overview.landmarkCasesCount}`,
-                sub: `${overview.sentencingOffenseCategories} offense brackets · ${overview.landmarkCasesCount} landmark SC cases (${trends.landmarkJudgmentsTimeline.yearRange.min}–${trends.landmarkJudgmentsTimeline.yearRange.max})`,
+                sub: `${overview.sentencingOffenseCategories} offenses · ${trends.landmarkJudgmentsTimeline.yearRange.min}–${trends.landmarkJudgmentsTimeline.yearRange.max} SC`,
                 icon: Scale,
                 iconBg: 'bg-amber-500',
               },
@@ -314,57 +309,54 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
               return (
                 <div
                   key={card.label}
-                  className="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all p-5 flex flex-col justify-between"
+                  className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                      <div className={`${card.iconBg} p-2.5 rounded-xl text-white shadow-sm`}>
-                        <Icon className="w-5 h-5" />
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-2">
+                      <div className={`${card.iconBg} p-2 rounded-lg text-white`}>
+                        <Icon className="w-4 h-4" />
                       </div>
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                        {card.badge}
+                      <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">
+                        {card.label}
                       </span>
                     </div>
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
-                      {card.label}
-                    </p>
-                    <p className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 mt-1">
-                      {card.value}
-                    </p>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                      {card.badge}
+                    </span>
                   </div>
-                  <p className="text-xs text-slate-600 mt-2.5 leading-relaxed">{card.sub}</p>
+                  <p className="text-2xl font-serif font-bold text-slate-900">{card.value}</p>
+                  <p className="text-xs text-slate-500 mt-0.5 truncate">{card.sub}</p>
                 </div>
               );
             })}
           </div>
 
-          {/* Primary Overview Charts: Court Provenance + Corpus Outcomes */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-              <h4 className="text-lg font-serif font-bold text-slate-900">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <h4 className="text-base font-serif font-bold text-slate-900">
                 Court Provenance Across Historical Judgments
               </h4>
-              <p className="text-xs text-slate-500 mt-0.5 mb-4">
-                Source: Verified court header markers across 43,744 Jud-IPL judgments (0 verified non-SC headers)
+              <p className="text-xs text-slate-500 mt-0.5 mb-3">
+                Verified court header markers across 43,744 judgments (0 non-SC headers verified)
               </p>
-              <div className="h-64">
+              <div className="h-52">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={provenanceDist}
                     layout="vertical"
-                    margin={{ top: 8, right: 24, left: 10, bottom: 8 }}
+                    margin={{ top: 4, right: 20, left: 8, bottom: 4 }}
                   >
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                     <XAxis
                       type="number"
-                      tick={{ fontSize: 12, fill: '#64748b' }}
+                      tick={{ fontSize: 11, fill: '#64748b' }}
                       tickFormatter={(v: number) => (v >= 1000 ? `${(v / 1000).toFixed(0)}k` : `${v}`)}
                     />
                     <YAxis
                       type="category"
                       dataKey="provenance"
-                      width={170}
-                      tick={{ fontSize: 12, fill: '#1e293b', fontWeight: 500 }}
+                      width={165}
+                      tick={{ fontSize: 11, fill: '#1e293b', fontWeight: 500 }}
                     />
                     <Tooltip
                       formatter={(value: number, _name: string, item: { payload?: { percentage?: number } }) => [
@@ -378,14 +370,14 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
               </div>
             </div>
 
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-              <h4 className="text-lg font-serif font-bold text-slate-900">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+              <h4 className="text-base font-serif font-bold text-slate-900">
                 Historical Outcome Proportions (43,744 Judgments)
               </h4>
-              <p className="text-xs text-slate-500 mt-0.5 mb-4">
-                Source: Jud-IPL deduplicated appellate disposition labels
+              <p className="text-xs text-slate-500 mt-0.5 mb-3">
+                Deduplicated appellate disposition labels (Jud-IPL)
               </p>
-              <div className="h-64">
+              <div className="h-52">
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
@@ -394,8 +386,8 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
                       nameKey="label"
                       cx="50%"
                       cy="50%"
-                      innerRadius={54}
-                      outerRadius={88}
+                      innerRadius={46}
+                      outerRadius={76}
                       paddingAngle={2}
                     >
                       {(corpusOutcomes?.outcomes || []).map((entry, idx) => (
@@ -415,32 +407,28 @@ export const JudicialAnalyticsBoard: React.FC<JudicialAnalyticsBoardProps> = ({
             </div>
           </div>
 
-          {/* Harmonized Amber/Navy Advisory & Quick Navigation */}
-          <div className="bg-amber-50/70 rounded-2xl border border-amber-200 p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <div className="p-2 rounded-lg bg-amber-100 text-amber-800 shrink-0 mt-0.5">
-                <Info className="w-4 h-4" />
-              </div>
-              <div className="text-xs sm:text-sm text-slate-700 space-y-1">
-                <p className="font-bold text-slate-900">Dataset Scope &amp; Non-Conflation Policy</p>
-                <p className="leading-relaxed">{overview.coverageNote}</p>
-              </div>
+          <div className="bg-amber-50/70 rounded-2xl border border-amber-200 px-4 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-xs text-slate-700 min-w-0">
+              <Info className="w-4 h-4 text-amber-700 shrink-0" />
+              <p className="truncate sm:whitespace-normal">
+                <strong className="text-slate-900">Non-Conflation Policy:</strong> {overview.coverageNote}
+              </p>
             </div>
-            <div className="flex flex-wrap gap-2.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setActiveTab('datascience')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800 transition-colors shadow-sm"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800"
               >
-                <BrainCircuit className="w-4 h-4 text-amber-400" />
-                Explore Data Science &amp; ML
+                <BrainCircuit className="w-3.5 h-3.5 text-amber-400" />
+                Data Science &amp; ML
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('njdg')}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-amber-300 text-slate-900 text-xs font-bold hover:bg-amber-100/60 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-amber-300 text-slate-900 text-xs font-bold hover:bg-amber-100/60"
               >
-                <Landmark className="w-4 h-4 text-amber-700" />
+                <Landmark className="w-3.5 h-3.5 text-amber-700" />
                 NJDG Status
               </button>
             </div>
